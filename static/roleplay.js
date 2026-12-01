@@ -244,9 +244,9 @@ function endSimulationWithConcede(concedingBot, winningBot) {
   const cChar = concedingBot === "N Waths" ? STATE.nChar : STATE.pChar;
   const wChar = winningBot === "N Waths" ? STATE.nChar : STATE.pChar;
 
-  setText(turnStatus, `${cChar} Conceded!`);
-  setText(roundIndicator, "Arena Finished");
-  setText(ribbonStatus, `${cChar} conceded: Cannot overtake opponent score.`);
+  setText(turnStatus, `${cChar} conceded`);
+  setText(roundIndicator, "Match finished");
+  setText(ribbonStatus, `${cChar} conceded: cannot overtake opponent score`);
   if (nextTurnBtn) nextTurnBtn.disabled = true;
   if (stopBtn) stopBtn.disabled = true;
   if (startBtn) startBtn.disabled = false;
@@ -273,7 +273,7 @@ function endSimulationNormal() {
   STATE.sessionMemory = ""; // Purge in-session memory upon match end
   updateScoreboard();
 
-  setText(roundIndicator, `${STATE.maxRounds} / ${STATE.maxRounds} Rounds Completed`);
+  setText(roundIndicator, `${STATE.maxRounds} / ${STATE.maxRounds} rounds completed`);
   if (nextTurnBtn) nextTurnBtn.disabled = true;
   if (stopBtn) stopBtn.disabled = true;
   if (startBtn) startBtn.disabled = false;
@@ -283,18 +283,18 @@ function endSimulationNormal() {
 
   let winnerText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
-    winnerText = `Evaluation complete. Winner: ${STATE.nChar} (N Waths) (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: ${STATE.nChar} (N Waths) (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
     saveWinStat("N Waths");
   } else if (STATE.pScoreTotal > STATE.nScoreTotal) {
-    winnerText = `Evaluation complete. Winner: ${STATE.pChar} (P Waths) (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: ${STATE.pChar} (P Waths) (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
     saveWinStat("P Waths");
   } else {
-    winnerText = `Evaluation complete. Parity reached: Draw at ${STATE.nScoreTotal} pts.`;
+    winnerText = `Evaluation complete — draw at ${STATE.nScoreTotal} pts`;
     saveWinStat("Tie");
   }
 
-  setText(turnStatus, "Roleplay Duel Concluded");
-  setText(ribbonStatus, `All ${STATE.maxRounds} rounds completed.`);
+  setText(turnStatus, "Match complete");
+  setText(ribbonStatus, `All ${STATE.maxRounds} rounds completed`);
   appendSystemBanner(winnerText, "winner");
 }
 
@@ -315,11 +315,11 @@ function stopSimulationMidway() {
   if (pCharInput) pCharInput.disabled = false;
   if (scenarioInput) scenarioInput.disabled = false;
 
-  setText(turnStatus, "Benchmark Halted by Operator");
+  setText(turnStatus, "Match halted by operator");
   setText(roundIndicator, "Halted");
-  setText(ribbonStatus, "Execution halted by operator.");
+  setText(ribbonStatus, "Execution halted by operator");
 
-  appendSystemBanner("Benchmark halted by operator.", "stopped");
+  appendSystemBanner("Match halted by operator", "stopped");
 
   let decisionText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
@@ -376,9 +376,9 @@ async function summonMasterAndStart() {
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "none";
 
-  setText(turnStatus, "Arena Master (Groq GPT) is formulating neutral briefing...");
-  setText(ribbonStatus, "Generating roleplay directives...");
-  setText(roundIndicator, "Master Briefing Phase");
+  setText(turnStatus, "Arena Master is preparing the briefing");
+  setText(ribbonStatus, "Generating roleplay directives");
+  setText(roundIndicator, "Briefing");
 
   // Request Arena Master Briefing from Backend (Groq GPT)
   try {
@@ -468,12 +468,12 @@ function resetSimulation() {
   if (chatFeed) {
     chatFeed.innerHTML = `
       <div class="idle-stage-card">
-        <span class="idle-stage-badge">Roleplay Arena // Ready</span>
-        <h3>In-Character Persona Duel</h3>
-        <p>Choose a preset or customize both actors and scenario, then click <strong>START</strong> to summon the Groq Arena Master.</p>
+        <span class="idle-stage-badge">Roleplay arena</span>
+        <h3>In-character persona duel</h3>
+        <p>Choose a preset or customize both actors and scenario, then click Start to summon the Groq Arena Master.</p>
         <div class="idle-stage-hints">
-          <span>Keys 1–0: Fidelity Score</span>
-          <span>Esc: Close Settings</span>
+          <span>Keys 1–0: fidelity score</span>
+          <span>Esc: close settings</span>
         </div>
       </div>
     `;
@@ -481,7 +481,7 @@ function resetSimulation() {
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "";
 
-  setText(roundIndicator, "READY");
+  setText(roundIndicator, "Ready");
   setText(turnStatus, "Configure characters and click Start");
   setText(leaderChip, "Tie (0 - 0)");
   if (leaderChip) leaderChip.style.color = "var(--text-3)";
@@ -514,8 +514,8 @@ async function executeNextTurn() {
   const currentTurnNum = (STATE.nMsgsCount + STATE.pMsgsCount) + 1;
 
   setText(roundIndicator, `Turn ${currentTurnNum} of ${totalTurnsMax}`);
-  setText(turnStatus, `${activeChar} (${bot}) is acting...`);
-  setText(ribbonStatus, `${activeChar} is composing in-character response...`);
+  setText(turnStatus, `${activeChar} (${bot}) is writing`);
+  setText(ribbonStatus, `${activeChar} is composing in-character response`);
   if (nextTurnBtn) nextTurnBtn.disabled = true;
   updateScoreboard();
 
@@ -638,8 +638,8 @@ function renderRoleplayMessage(bot, charName, text, maxChars = 200) {
   if (exportBtn) exportBtn.disabled = false;
 
   STATE.activeAwaitingScore = true;
-  setText(turnStatus, `Score ${charName}'s roleplay fidelity (1-10)`);
-  setText(ribbonStatus, `Waiting for judge score...`);
+  setText(turnStatus, `Score ${charName} fidelity (1–10)`);
+  setText(ribbonStatus, "Awaiting judge score");
   if (nextTurnBtn) nextTurnBtn.disabled = true;
 
   const scoreBtns = bubble.querySelectorAll(".score-btn");
@@ -679,8 +679,8 @@ function recordScore(bot, score, bubbleEl) {
   }
 
   const nextChar = STATE.currentTurn === "N Waths" ? STATE.nChar : STATE.pChar;
-  setText(turnStatus, `Score recorded (+${score}). Next: ${nextChar}`);
-  setText(ribbonStatus, `Ready for next turn.`);
+  setText(turnStatus, `Score recorded (+${score}), next: ${nextChar}`);
+  setText(ribbonStatus, "Ready for next turn");
 
   if (autoAdvanceToggle && autoAdvanceToggle.checked) {
     setTimeout(() => {

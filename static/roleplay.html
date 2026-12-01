@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Waths Arena | Roleplay Benchmark</title>
+  <title>Waths Arena | Roleplay benchmark</title>
   <link rel="stylesheet" href="style.css?v=7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,34 +17,34 @@
     <header class="top-nav">
       <div class="nav-left">
         <a href="/" class="brand-group">
-          <span class="brand-waths">WATHS</span>
-          <span class="badge-eval">EVAL</span>
+          <span class="brand-waths">Waths</span>
+          <span class="badge-eval">Eval</span>
         </a>
         <nav class="arena-nav-tabs">
           <a href="/" class="nav-tab">
-            Dialogue Benchmark
+            Dialogue benchmark
             <span class="tab-dots"><span class="tab-dot"></span><span class="tab-dot"></span></span>
           </a>
           <a href="/roleplay" class="nav-tab active">
-            Roleplay Benchmark
+            Roleplay benchmark
             <span class="tab-dots"><span class="tab-dot"></span><span class="tab-dot"></span></span>
           </a>
         </nav>
       </div>
 
       <div class="nav-right">
-        <button id="startBtn" class="btn-nav-start" title="Summon Master & Start Match">
+        <button id="startBtn" class="btn-nav-start" title="Summon Arena Master and start match">
           <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          START
+          Start
         </button>
         <button id="stopBtn" class="btn-nav-stop" disabled title="Halt current match">
           <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
-          STOP
+          Stop
         </button>
-        <button id="resetBtn" class="btn-nav-reset" title="Reset Arena">
+        <button id="resetBtn" class="btn-nav-reset" title="Reset arena">
           <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
-        <button id="settingsBtn" class="btn-settings-trigger" title="Arena Bot Configurations">
+        <button id="settingsBtn" class="btn-settings-trigger" title="Bot configuration">
           <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         </button>
       </div>
@@ -59,14 +59,14 @@
             <span id="nCapsuleInitial">K</span>
             <span class="cosmic-ring"></span>
           </div>
-          <input type="text" id="nCharInput" class="capsule-input" placeholder="N Actor (e.g. Kira)" maxlength="45"
-            value="Kira (Light Yagami)" title="N Waths Character Persona" />
-          <button class="capsule-icon-btn" id="openNSettingsQuick" title="N Waths Model Settings">
+          <input type="text" id="nCharInput" class="capsule-input" placeholder="N actor" maxlength="45"
+            value="Kira (Light Yagami)" title="N Waths character persona" />
+          <button class="capsule-icon-btn" id="openNSettingsQuick" title="N Waths settings">
             <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           </button>
         </div>
 
-        <span class="vs-badge-pill">VS</span>
+        <span class="vs-badge-pill">vs</span>
 
         <!-- P Character Capsule -->
         <div class="char-capsule p-capsule">
@@ -74,9 +74,9 @@
             <span id="pCapsuleInitial">L</span>
             <span class="cosmic-ring"></span>
           </div>
-          <input type="text" id="pCharInput" class="capsule-input" placeholder="P Actor (e.g. L)" maxlength="45"
-            value="L (L Lawliet)" title="P Waths Character Persona" />
-          <button class="capsule-icon-btn" id="openPSettingsQuick" title="P Waths Model Settings">
+          <input type="text" id="pCharInput" class="capsule-input" placeholder="P actor" maxlength="45"
+            value="L (L Lawliet)" title="P Waths character persona" />
+          <button class="capsule-icon-btn" id="openPSettingsQuick" title="P Waths settings">
             <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           </button>
         </div>
@@ -88,7 +88,7 @@
           </span>
           <input type="text" id="scenarioInput" class="scenario-capsule-input"
             value="Quiet Tokyo coffee shop, testing each other with veiled deductions"
-            placeholder="Scenario / Setting (e.g. Quiet coffee shop in Tokyo)..." maxlength="150" />
+            placeholder="Scenario or setting" maxlength="150" />
           <button class="scenario-clear-btn" id="clearScenarioBtn" style="display:inline-flex;">
             <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
@@ -98,7 +98,7 @@
       <!-- Presets & Rounds Sub-row -->
       <div class="setup-sub-row">
         <div class="presets-group">
-          <span class="presets-label">Presets:</span>
+          <span class="presets-label">Presets</span>
           <button class="preset-pill active" data-n="Kira (Light Yagami)" data-p="L (L Lawliet)"
             data-scenario="Quiet Tokyo coffee shop, testing each other with veiled deductions">Kira vs L</button>
           <button class="preset-pill" data-n="The Joker" data-p="Batman"
@@ -112,7 +112,7 @@
         </div>
 
         <div class="rounds-group">
-          <span class="rounds-label">Rounds:</span>
+          <span class="rounds-label">Rounds</span>
           <div class="pill-group" id="limitPillGroup">
             <button class="limit-pill" data-limit="5">5</button>
             <button class="limit-pill" data-limit="10">10</button>
@@ -130,8 +130,8 @@
         <span class="master-scale-icon">
           <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 14l2-7 2 7a2 2 0 0 1-4 0z"/><path d="M17 14l2-7 2 7a2 2 0 0 1-4 0z"/></svg>
         </span>
-        <span class="master-callout-title">Arena Master:</span>
-        <span class="master-scenario-text" id="briefScenario">Generating setting & roles...</span>
+        <span class="master-callout-title">Arena master</span>
+        <span class="master-scenario-text" id="briefScenario">Generating setting and roles</span>
       </div>
       <div class="master-toggle-switch" id="toggleBriefingBtn" title="Toggle detailed roles">
         <span class="switch-pill" id="masterSwitchPill"><span class="switch-knob"></span></span>
@@ -141,19 +141,19 @@
     <!-- Collapsible Roles Drawer -->
     <div class="master-roles-drawer" id="masterContent">
       <div class="drawer-role-col n-role">
-        <span class="drawer-role-tag" id="briefNRoleTag">N Waths Role Context</span>
-        <p class="drawer-role-desc" id="briefNRole">Awaiting role context...</p>
+        <span class="drawer-role-tag" id="briefNRoleTag">N Waths role context</span>
+        <p class="drawer-role-desc" id="briefNRole">Awaiting role context</p>
       </div>
       <div class="drawer-role-col p-role">
-        <span class="drawer-role-tag" id="briefPRoleTag">P Waths Role Context</span>
-        <p class="drawer-role-desc" id="briefPRole">Awaiting role context...</p>
+        <span class="drawer-role-tag" id="briefPRoleTag">P Waths role context</span>
+        <p class="drawer-role-desc" id="briefPRole">Awaiting role context</p>
       </div>
     </div>
 
     <!-- Match Status Capsule -->
     <div class="status-strip-capsule">
       <div class="status-strip-left">
-        <span class="status-highlight-ready" id="roundIndicator">READY</span>
+        <span class="status-highlight-ready" id="roundIndicator">Ready</span>
         <span class="status-sep">/</span>
         <span class="status-strip-message" id="turnStatus">Configure characters and click Start</span>
       </div>
@@ -223,7 +223,7 @@
         </div>
 
         <button class="actor-role-context-btn" id="nRoleContextBtn">
-          N Waths Role Context
+          N Waths role context
         </button>
 
         <!-- Telemetry Popover -->
@@ -239,19 +239,19 @@
       <section class="center-chat-viewport" id="chatViewport">
         <div class="chat-feed-stream" id="chatFeed">
           <div class="idle-stage-card">
-            <span class="idle-stage-badge">Roleplay Arena // Ready</span>
-            <h3>In-Character Persona Duel</h3>
-            <p>Choose a preset or customize both actors and scenario, then click <strong>START</strong> to summon the Groq Arena Master.</p>
+            <span class="idle-stage-badge">Roleplay arena</span>
+            <h3>In-character persona duel</h3>
+            <p>Choose a preset or customize both actors and scenario, then click Start to summon the Groq Arena Master.</p>
             <div class="idle-stage-hints">
-              <span>Keys 1–0: Fidelity Score</span>
-              <span>Esc: Close Settings</span>
+              <span>Keys 1–0: fidelity score</span>
+              <span>Esc: close settings</span>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Docket Bar -->
+        <!-- Bottom Match Summary Bar -->
         <div class="arched-docket-overlay" id="archedDocket">
-          <div class="docket-arch-title">Persona Fidelity & Scenario Duel</div>
+          <div class="docket-arch-title">Persona fidelity and scenario duel</div>
           <div class="docket-specs-pill-row">
             <div class="docket-spec-badge">
               <span class="docket-badge-ring">
@@ -263,7 +263,7 @@
               <span class="docket-badge-ring">
                 <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
               </span>
-              <span>Fidelity Score <strong>1–10</strong></span>
+              <span>Fidelity score <strong>1–10</strong></span>
             </div>
             <div class="docket-spec-badge">
               <span class="docket-badge-ring">
@@ -339,7 +339,7 @@
         </div>
 
         <button class="actor-role-context-btn" id="pRoleContextBtn">
-          P Waths Role Context
+          P Waths role context
         </button>
 
         <!-- Telemetry Popover -->
@@ -354,19 +354,19 @@
 
     <!-- Bottom Controls Ribbon -->
     <footer class="bottom-ribbon" id="actionRibbon">
-      <span class="ribbon-pill-tag">Roleplay Docket</span>
+      <span class="ribbon-pill-tag">Scene log</span>
       <div class="ribbon-status" id="ribbonStatus">Ready</div>
       <div class="ribbon-right-controls">
         <label class="toggle-container">
           <input type="checkbox" id="autoAdvanceToggle" checked>
-          <span>Auto-trigger next actor...</span>
+          <span>Auto-advance</span>
         </label>
-        <button id="exportBtn" class="btn-next-pill" title="Export Match Transcript (.md)" disabled>
+        <button id="exportBtn" class="btn-next-pill" title="Export match transcript (.md)" disabled>
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Export
         </button>
         <button id="nextTurnBtn" class="btn-next-pill" disabled>
-          Next Turn
+          Next turn
           <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
       </div>
@@ -379,9 +379,9 @@
       <div class="settings-modal-header">
         <div class="settings-modal-title">
           <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-          ARENA BOT CONFIGURATIONS
+          Bot configuration
         </div>
-        <button class="modal-close-btn" id="closeSettingsBtn" title="Close Settings">
+        <button class="modal-close-btn" id="closeSettingsBtn" title="Close settings">
           <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -396,21 +396,21 @@
                 <span class="cosmic-ring"></span>
               </div>
               <div>
-                <h4>N WATHS <span class="provider-tag">(NVIDIA NIM)</span></h4>
+                <h4>N Waths <span class="provider-tag">(NVIDIA NIM)</span></h4>
               </div>
             </div>
 
             <!-- Model Selection -->
             <div class="slider-group-container">
-              <div class="slider-label">Model Selection</div>
+              <div class="slider-label">Model</div>
               <select id="nModelSelect" class="form-select-dark">
                 <option value="stepfun-ai/step-5-preview">stepfun-ai/step-5-preview (Default)</option>
-                <option value="minimaxai/minimax-m3.1-flash">minimaxai/minimax-m3.1-flash (Fast & High Fidelity)</option>
+                <option value="minimaxai/minimax-m3.1-flash">minimaxai/minimax-m3.1-flash (Fast)</option>
                 <option value="moonshotai/kimi-k3.1-pro">moonshotai/kimi-k3.1-pro</option>
                 <option value="z-ai/glm-5.3-flash">z-ai/glm-5.3-flash</option>
-                <option value="custom">Custom Model ID...</option>
+                <option value="custom">Custom model ID</option>
               </select>
-              <input type="text" id="nCustomModelInput" class="custom-limit-input custom-model-input" style="display:none;" placeholder="Custom Model ID" />
+              <input type="text" id="nCustomModelInput" class="custom-limit-input custom-model-input" style="display:none;" placeholder="Custom model ID" />
             </div>
 
             <!-- Temperature Slider + Gauge -->
@@ -430,7 +430,7 @@
 
             <!-- Context Memory Limit -->
             <div class="slider-group-container">
-              <div class="slider-label">Context Memory Limit</div>
+              <div class="slider-label">Context memory</div>
               <div class="slider-with-gauge">
                 <input type="range" id="nMemRange" min="100" max="2000" step="50" value="500" class="form-range-gold" />
                 <div class="gauge-circle-outer">
@@ -445,7 +445,7 @@
 
             <!-- Output Character Limit -->
             <div class="slider-group-container">
-              <div class="slider-label">Output Character Limit</div>
+              <div class="slider-label">Output character limit</div>
               <div class="slider-with-gauge">
                 <input type="range" id="nLimitRange" min="50" max="1000" step="10" value="200" class="form-range-gold" />
                 <div class="gauge-circle-outer">
@@ -470,11 +470,11 @@
             </div>
 
             <div class="stepper-row">
-              <span class="stepper-label">Max Tokens</span>
+              <span class="stepper-label">Max tokens</span>
               <div class="stepper-capsule">
-                <button type="button" class="stepper-btn" id="nTokensDec" aria-label="Decrease N Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                <button type="button" class="stepper-btn" id="nTokensDec" aria-label="Decrease N max tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <span class="stepper-val" id="nTokensVal">450</span>
-                <button type="button" class="stepper-btn" id="nTokensInc" aria-label="Increase N Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                <button type="button" class="stepper-btn" id="nTokensInc" aria-label="Increase N max tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <input type="number" id="nMaxTokensInput" min="50" max="1000" value="450" style="display:none;" />
               </div>
             </div>
@@ -488,21 +488,21 @@
                 <span class="cosmic-ring"></span>
               </div>
               <div>
-                <h4>P WATHS <span class="provider-tag">(OpenRouter)</span></h4>
+                <h4>P Waths <span class="provider-tag">(OpenRouter)</span></h4>
               </div>
             </div>
 
             <!-- Model Selection -->
             <div class="slider-group-container">
-              <div class="slider-label">Model Selection</div>
+              <div class="slider-label">Model</div>
               <select id="pModelSelect" class="form-select-dark">
                 <option value="meta-llama/llama-3.2-3b-instruct">meta-llama/llama-3.2-3b-instruct (Default)</option>
                 <option value="google/gemini-2.0-flash-001">google/gemini-2.0-flash-001</option>
                 <option value="anthropic/claude-3.5-haiku">anthropic/claude-3.5-haiku</option>
                 <option value="deepseek/deepseek-chat">deepseek/deepseek-chat</option>
-                <option value="custom">Custom Model ID...</option>
+                <option value="custom">Custom model ID</option>
               </select>
-              <input type="text" id="pCustomModelInput" class="custom-limit-input custom-model-input" style="display:none;" placeholder="Custom Model ID" />
+              <input type="text" id="pCustomModelInput" class="custom-limit-input custom-model-input" style="display:none;" placeholder="Custom model ID" />
             </div>
 
             <!-- Temperature Slider + Gauge -->
@@ -522,7 +522,7 @@
 
             <!-- Context Memory Limit -->
             <div class="slider-group-container">
-              <div class="slider-label">Context Memory Limit</div>
+              <div class="slider-label">Context memory</div>
               <div class="slider-with-gauge">
                 <input type="range" id="pMemRange" min="100" max="2000" step="50" value="500" class="form-range-gold" />
                 <div class="gauge-circle-outer">
@@ -537,7 +537,7 @@
 
             <!-- Output Character Limit -->
             <div class="slider-group-container">
-              <div class="slider-label">Output Character Limit</div>
+              <div class="slider-label">Output character limit</div>
               <div class="slider-with-gauge">
                 <input type="range" id="pLimitRange" min="50" max="1000" step="10" value="200" class="form-range-gold" />
                 <div class="gauge-circle-outer">
@@ -562,11 +562,11 @@
             </div>
 
             <div class="stepper-row">
-              <span class="stepper-label">Max Tokens</span>
+              <span class="stepper-label">Max tokens</span>
               <div class="stepper-capsule">
-                <button type="button" class="stepper-btn" id="pTokensDec" aria-label="Decrease P Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                <button type="button" class="stepper-btn" id="pTokensDec" aria-label="Decrease P max tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <span class="stepper-val" id="pTokensVal">200</span>
-                <button type="button" class="stepper-btn" id="pTokensInc" aria-label="Increase P Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+                <button type="button" class="stepper-btn" id="pTokensInc" aria-label="Increase P max tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <input type="number" id="pMaxTokensInput" min="50" max="1000" value="200" style="display:none;" />
               </div>
             </div>
@@ -575,8 +575,8 @@
       </div>
 
       <div class="settings-modal-footer">
-        <button id="resetSettingsBtn" class="btn-modal-reset">RESET TO DEFAULTS</button>
-        <button id="saveSettingsBtn" class="btn-modal-save">SAVE & APPLY</button>
+        <button id="resetSettingsBtn" class="btn-modal-reset">Reset to defaults</button>
+        <button id="saveSettingsBtn" class="btn-modal-save">Save and apply</button>
       </div>
     </div>
   </div>

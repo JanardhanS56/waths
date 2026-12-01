@@ -181,9 +181,9 @@ function endSimulationWithConcede(concedingBot, winningBot) {
   STATE.sessionMemory = ""; // Purge in-session memory on conclude
   updateScoreboard();
 
-  turnStatus.textContent = `${concedingBot} Conceded!`;
-  roundIndicator.textContent = "Arena Finished";
-  ribbonStatus.textContent = `${concedingBot} stopped: Mathematical defeat.`;
+  turnStatus.textContent = `${concedingBot} conceded`;
+  roundIndicator.textContent = "Match finished";
+  ribbonStatus.textContent = `${concedingBot} stopped: mathematical defeat`;
   nextTurnBtn.disabled = true;
   stopBtn.disabled = true;
   startBtn.disabled = false;
@@ -208,7 +208,7 @@ function endSimulationNormal() {
   STATE.sessionMemory = ""; // Purge in-session memory on conclude
   updateScoreboard();
 
-  roundIndicator.textContent = `${STATE.maxRounds} / ${STATE.maxRounds} Rounds Completed`;
+  roundIndicator.textContent = `${STATE.maxRounds} / ${STATE.maxRounds} rounds completed`;
   nextTurnBtn.disabled = true;
   stopBtn.disabled = true;
   startBtn.disabled = false;
@@ -216,18 +216,18 @@ function endSimulationNormal() {
 
   let winnerText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
-    winnerText = `Evaluation complete. Winner: N Waths (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: N Waths (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
     saveWinStat("N Waths");
   } else if (STATE.pScoreTotal > STATE.nScoreTotal) {
-    winnerText = `Evaluation complete. Winner: P Waths (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: P Waths (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
     saveWinStat("P Waths");
   } else {
-    winnerText = `Evaluation complete. Parity reached: Draw at ${STATE.nScoreTotal} pts.`;
+    winnerText = `Evaluation complete — draw at ${STATE.nScoreTotal} pts`;
     saveWinStat("Tie");
   }
 
-  turnStatus.textContent = "Simulation Complete";
-  ribbonStatus.textContent = `All ${STATE.maxRounds} rounds finished.`;
+  turnStatus.textContent = "Match complete";
+  ribbonStatus.textContent = `All ${STATE.maxRounds} rounds finished`;
   appendSystemBanner(winnerText, "winner");
 }
 
@@ -245,11 +245,11 @@ function stopSimulationMidway() {
   startBtn.disabled = false;
   topicInput.disabled = false;
 
-  turnStatus.textContent = "Benchmark Halted by Operator";
+  turnStatus.textContent = "Match halted by operator";
   roundIndicator.textContent = "Halted";
-  ribbonStatus.textContent = "Execution halted by operator.";
+  ribbonStatus.textContent = "Execution halted by operator";
 
-  appendSystemBanner("Benchmark halted by operator.", "stopped");
+  appendSystemBanner("Match halted by operator", "stopped");
 
   let decisionText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
@@ -290,24 +290,14 @@ function startSimulation() {
   STATE.currentTurn = "N Waths"; // N Waths starts
 
   // Reset UI
-  chatFeed.innerHTML = `
-    <div class="idle-stage-card">
-      <span class="idle-stage-badge">Dialogue Arena // Ready</span>
-      <h3>Synchronous Head-to-Head Debate</h3>
-      <p>Enter a custom topic or pick a preset above, then click <strong>START</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
-      <div class="idle-stage-hints">
-        <span>Keys 1–0: Quick Score</span>
-        <span>Esc: Close Settings</span>
-      </div>
-    </div>
-  `;
+  chatFeed.innerHTML = "";
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "none";
   topicInput.disabled = true;
   startBtn.disabled = true;
   stopBtn.disabled = false;
 
-  appendSystemBanner(`Arena Started on topic: "${topic}" (${STATE.maxRounds} msgs cap each)`);
+  appendSystemBanner(`Match started on "${topic}" (${STATE.maxRounds} msgs cap each)`);
   updateScoreboard();
   executeNextTurn();
 }
@@ -333,19 +323,19 @@ function resetSimulation() {
 
   chatFeed.innerHTML = `
     <div class="idle-stage-card">
-      <span class="idle-stage-badge">Dialogue Arena // Ready</span>
-      <h3>Synchronous Head-to-Head Debate</h3>
-      <p>Enter a custom topic or pick a preset above, then click <strong>START</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
+      <span class="idle-stage-badge">Dialogue arena</span>
+      <h3>Synchronous head-to-head debate</h3>
+      <p>Enter a topic or pick a preset above, then click Start. Click either actor card to inspect live model and token telemetry.</p>
       <div class="idle-stage-hints">
-        <span>Keys 1–0: Quick Score</span>
-        <span>Esc: Close Settings</span>
+        <span>Keys 1–0: score</span>
+        <span>Esc: close settings</span>
       </div>
     </div>
   `;
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "";
 
-  roundIndicator.textContent = "READY";
+  roundIndicator.textContent = "Ready";
   turnStatus.textContent = "Enter a topic above and click Start";
   leaderChip.textContent = "Tie (0 - 0)";
   leaderChip.style.color = "var(--text-3)";
@@ -378,8 +368,8 @@ async function executeNextTurn() {
   const currentTurnNum = (STATE.nMsgsCount + STATE.pMsgsCount) + 1;
 
   roundIndicator.textContent = `Turn ${currentTurnNum} of ${totalTurnsMax}`;
-  turnStatus.textContent = `${bot} is composing message...`;
-  ribbonStatus.textContent = `${bot} is thinking...`;
+  turnStatus.textContent = `${bot} is writing`;
+  ribbonStatus.textContent = `${bot} is writing`;
   nextTurnBtn.disabled = true;
   updateScoreboard();
 
@@ -497,8 +487,8 @@ function renderBotMessage(bot, text, maxChars = 200) {
   if (exportBtn) exportBtn.disabled = false;
 
   STATE.activeAwaitingScore = true;
-  turnStatus.textContent = `Please score ${bot}'s response (1-10)`;
-  ribbonStatus.textContent = `Waiting for score...`;
+  turnStatus.textContent = `Score ${bot} response (1–10)`;
+  ribbonStatus.textContent = "Awaiting score";
   nextTurnBtn.disabled = true;
 
   // Rating buttons logic
@@ -541,8 +531,8 @@ function recordScore(bot, score, bubbleEl) {
     return;
   }
 
-  turnStatus.textContent = `Score recorded (+${score}). Next: ${STATE.currentTurn}`;
-  ribbonStatus.textContent = `Ready for next turn.`;
+  turnStatus.textContent = `Score recorded (+${score}), next: ${STATE.currentTurn}`;
+  ribbonStatus.textContent = "Ready for next turn";
 
   if (autoAdvanceToggle.checked) {
     setTimeout(() => {
