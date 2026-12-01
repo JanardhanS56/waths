@@ -226,12 +226,12 @@
     const lines = [`# ${metaTitle}`, ""];
     chatFeed.querySelectorAll(".msg-row, .system-pill").forEach(el => {
       if (el.classList.contains("system-pill")) {
-        lines.push(`> ${el.textContent.trim()}`, "");
+        lines.push(`> ${(el.textContent || "").trim()}`, "");
         return;
       }
-      const author = el.querySelector(".msg-author")?.textContent.trim() || "Actor";
-      const body = el.querySelector(".msg-text")?.textContent.trim() || "";
-      const rated = el.querySelector(".rated-pill")?.textContent.trim() || "";
+      const author = (el.querySelector(".msg-author")?.textContent || "Actor").trim();
+      const body = (el.querySelector(".msg-text")?.textContent || "").trim();
+      const rated = (el.querySelector(".rated-pill")?.textContent || "").trim();
       lines.push(`**${author}**: ${body}`);
       if (rated) lines.push(`_${rated}_`);
       lines.push("");

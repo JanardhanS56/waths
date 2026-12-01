@@ -736,7 +736,7 @@ function recordScore(bot, score, bubbleEl) {
   if (ratingArea) {
     ratingArea.innerHTML = `
       <div class="rated-pill">
-        ⭐ Fidelity Score: ${score} / 10
+        Fidelity: ${score} / 10
       </div>
     `;
   }

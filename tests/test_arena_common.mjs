@@ -124,6 +124,40 @@ assert.equal(leadP.style.width, "40%");
 assert.equal(nCard.classList.contains("active-turn"), true);
 assert.equal(pCard.classList.contains("active-turn"), false);
 
+updateScoreboardUI({
+  state: {
+    maxRounds: 10,
+    nScoreTotal: 10,
+    pScoreTotal: 20,
+    nMsgsCount: 2,
+    pMsgsCount: 2,
+    currentTurn: "P Waths"
+  },
+  nScoreEl, pScoreEl, nAvgEl, pAvgEl, nMsgsEl, pMsgsEl, leaderChip, nCard, pCard,
+  nLabel: "N Waths",
+  pLabel: "P Waths"
+});
+assert.equal(leaderChip.textContent, "P Waths leads (+10)");
+assert.equal(leaderChip.style.color, "var(--text-2)");
+assert.equal(pCard.classList.contains("active-turn"), true);
+
+updateScoreboardUI({
+  state: {
+    maxRounds: 10,
+    nScoreTotal: 15,
+    pScoreTotal: 15,
+    nMsgsCount: 2,
+    pMsgsCount: 2,
+    currentTurn: null
+  },
+  nScoreEl, pScoreEl, nAvgEl, pAvgEl, nMsgsEl, pMsgsEl, leaderChip, nCard, pCard,
+  nLabel: "N Waths",
+  pLabel: "P Waths"
+});
+assert.equal(leaderChip.textContent, "Tie (15 - 15)");
+assert.equal(leaderChip.style.color, "var(--text-3)");
+assert.equal(leadN.style.width, "50%");
+
 const fakeFeed = {
   querySelectorAll: () => [
     {
@@ -147,6 +181,20 @@ assert.equal(
   "# Dialogue Benchmark: AI\n\n> Match started\n\n**N Waths**: Hello world\n_Score: 8 / 10_\n"
 );
 assert.equal(buildTranscriptMarkdown({ querySelectorAll: () => [] }, "Empty"), "# Empty\n");
+
+const unratedFeed = {
+  querySelectorAll: () => [
+    { classList: { contains: (c) => c === "system-pill" } },
+    {
+      classList: { contains: () => false },
+      querySelector: (sel) => (sel === ".msg-text" ? { textContent: "Unrated reply" } : null)
+    }
+  ]
+};
+assert.equal(
+  buildTranscriptMarkdown(unratedFeed, "Unrated"),
+  "# Unrated\n\n> \n\n**Actor**: Unrated reply\n"
+);
 
 assert.equal(clampRoundLimit("abc"), null);
 assert.equal(clampRoundLimit(0), 1);
