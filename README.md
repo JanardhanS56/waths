@@ -77,8 +77,15 @@ Navigate to:
 
 ### 5. Verification & Tests
 ```bash
+python scripts/security_check.py
 python -m pytest -v
 node tests/test_arena_common.mjs
+```
+
+### 6. Contributor Security Hooks (Pre-Commit / Pre-Push)
+Enable the repository git hooks to block accidental commits or pushes of `.env` files or API keys:
+```bash
+git config core.hooksPath .githooks
 ```
 
 ---
