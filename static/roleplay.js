@@ -18,6 +18,9 @@ const STATE = {
   activeAwaitingScore: false,
   isSimulating: false,
   isFinished: false,
+  autoAdvanceTimer: null,
+  matchGeneration: 0,
+  abortController: null,
 
   // Token tracking
   nTokens: { prompt: 0, completion: 0, total: 0 },
@@ -168,7 +171,7 @@ if (pCharInput) pCharInput.addEventListener("input", syncCharacterBadges);
 const clearScenarioBtn = document.getElementById("clearScenarioBtn");
 if (clearScenarioBtn && scenarioInput) {
   scenarioInput.addEventListener("input", () => {
-    clearScenarioBtn.style.display = scenarioInput.value ? "inline-block" : "none";
+    clearScenarioBtn.style.display = scenarioInput.value ? "inline-flex" : "none";
   });
   clearScenarioBtn.addEventListener("click", () => {
     scenarioInput.value = "";
@@ -184,7 +187,7 @@ presetPills.forEach(pill => {
     nCharInput.value = pill.getAttribute("data-n");
     pCharInput.value = pill.getAttribute("data-p");
     scenarioInput.value = pill.getAttribute("data-scenario");
-    if (clearScenarioBtn) clearScenarioBtn.style.display = "inline-block";
+    if (clearScenarioBtn) clearScenarioBtn.style.display = "inline-flex";
     syncCharacterBadges();
   });
 });
@@ -211,7 +214,7 @@ if (exportBtn) {
     window.WathsArena.exportTranscript(chatFeed, "waths-roleplay", `Roleplay Benchmark: ${STATE.nChar} vs ${STATE.pChar}`);
   });
 }
-window.WathsArena.bindScoringShortcuts(() => STATE.activeAwaitingScore, chatFeed);
+window.WathsArena.bindScoringShortcuts(() => window.WathsArena.canScoreTurn(STATE), chatFeed);
 
 function updateScoreboard() {
   window.WathsArena.updateScoreboardUI({
@@ -244,9 +247,9 @@ function endSimulationWithConcede(concedingBot, winningBot) {
   const cChar = concedingBot === "N Waths" ? STATE.nChar : STATE.pChar;
   const wChar = winningBot === "N Waths" ? STATE.nChar : STATE.pChar;
 
-  setText(turnStatus, `${cChar} Conceded!`);
-  setText(roundIndicator, "Arena Finished");
-  setText(ribbonStatus, `${cChar} conceded: Cannot overtake opponent score.`);
+  setText(turnStatus, `${cChar} conceded`);
+  setText(roundIndicator, "Match finished");
+  setText(ribbonStatus, `${cChar} conceded: cannot overtake opponent score`);
   if (nextTurnBtn) nextTurnBtn.disabled = true;
   if (stopBtn) stopBtn.disabled = true;
   if (startBtn) startBtn.disabled = false;
@@ -273,7 +276,7 @@ function endSimulationNormal() {
   STATE.sessionMemory = ""; // Purge in-session memory upon match end
   updateScoreboard();
 
-  setText(roundIndicator, `${STATE.maxRounds} / ${STATE.maxRounds} Rounds Completed`);
+  setText(roundIndicator, `${STATE.maxRounds} / ${STATE.maxRounds} rounds completed`);
   if (nextTurnBtn) nextTurnBtn.disabled = true;
   if (stopBtn) stopBtn.disabled = true;
   if (startBtn) startBtn.disabled = false;
@@ -283,43 +286,61 @@ function endSimulationNormal() {
 
   let winnerText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
-    winnerText = `Evaluation complete. Winner: ${STATE.nChar} (N Waths) (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: ${STATE.nChar} (N Waths) (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
     saveWinStat("N Waths");
   } else if (STATE.pScoreTotal > STATE.nScoreTotal) {
-    winnerText = `Evaluation complete. Winner: ${STATE.pChar} (P Waths) (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: ${STATE.pChar} (P Waths) (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
     saveWinStat("P Waths");
   } else {
-    winnerText = `Evaluation complete. Parity reached: Draw at ${STATE.nScoreTotal} pts.`;
+    winnerText = `Evaluation complete — draw at ${STATE.nScoreTotal} pts`;
     saveWinStat("Tie");
   }
 
-  setText(turnStatus, "Roleplay Duel Concluded");
-  setText(ribbonStatus, `All ${STATE.maxRounds} rounds completed.`);
+  setText(turnStatus, "Match complete");
+  setText(ribbonStatus, `All ${STATE.maxRounds} rounds completed`);
   appendSystemBanner(winnerText, "winner");
+}
+
+function clearPendingAdvanceTimer() {
+  if (STATE.autoAdvanceTimer) {
+    clearTimeout(STATE.autoAdvanceTimer);
+    STATE.autoAdvanceTimer = null;
+  }
+}
+
+function abortPendingRequest() {
+  if (STATE.abortController) {
+    STATE.abortController.abort();
+    STATE.abortController = null;
+  }
 }
 
 function stopSimulationMidway() {
   if (!STATE.isSimulating || STATE.isFinished) return;
 
+  clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.isFinished = true;
   STATE.isSimulating = false;
+  STATE.activeAwaitingScore = false;
   STATE.currentTurn = null;
   STATE.sessionMemory = ""; // Purge in-session memory upon match end
   updateScoreboard();
 
   if (stopBtn) stopBtn.disabled = true;
   if (nextTurnBtn) nextTurnBtn.disabled = true;
-  if (exportBtn) exportBtn.disabled = true;
+  if (exportBtn) exportBtn.disabled = !window.WathsArena.shouldEnableExport(STATE);
   if (startBtn) startBtn.disabled = false;
   if (nCharInput) nCharInput.disabled = false;
   if (pCharInput) pCharInput.disabled = false;
   if (scenarioInput) scenarioInput.disabled = false;
 
-  setText(turnStatus, "Benchmark Halted by Operator");
+  setText(turnStatus, "Match halted by operator");
   setText(roundIndicator, "Halted");
-  setText(ribbonStatus, "Execution halted by operator.");
+  setText(ribbonStatus, "Execution halted by operator");
 
-  appendSystemBanner("Benchmark halted by operator.", "stopped");
+  appendSystemBanner("Match halted by operator", "stopped");
 
   let decisionText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
@@ -349,6 +370,9 @@ async function summonMasterAndStart() {
     return;
   }
 
+  clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.nChar = nChar;
   STATE.pChar = pChar;
   STATE.scenario = scenario;
@@ -358,10 +382,14 @@ async function summonMasterAndStart() {
   STATE.pMsgsCount = 0;
   STATE.lastMessage = "";
   STATE.sessionMemory = "";
+  STATE.nTokens = window.WathsArena.resetTokenTotals();
+  STATE.pTokens = window.WathsArena.resetTokenTotals();
+  STATE.masterTokens = window.WathsArena.resetTokenTotals();
   STATE.isSimulating = true;
   STATE.isFinished = false;
   STATE.activeAwaitingScore = false;
   STATE.currentTurn = "N Waths";
+  updateDropdownTelemetry();
 
   // Update card subtexts with character personas
   syncCharacterBadges();
@@ -372,19 +400,26 @@ async function summonMasterAndStart() {
   if (scenarioInput) scenarioInput.disabled = true;
   if (startBtn) startBtn.disabled = true;
   if (stopBtn) stopBtn.disabled = false;
+  if (exportBtn) exportBtn.disabled = true;
+  if (masterBriefingCard) masterBriefingCard.style.display = "none";
   if (chatFeed) chatFeed.innerHTML = "";
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "none";
 
-  setText(turnStatus, "Arena Master (Groq GPT) is formulating neutral briefing...");
-  setText(ribbonStatus, "Generating roleplay directives...");
-  setText(roundIndicator, "Master Briefing Phase");
+  setText(turnStatus, "Arena Master is preparing the briefing");
+  setText(ribbonStatus, "Generating roleplay directives");
+  setText(roundIndicator, "Briefing");
+
+  const capturedGen = STATE.matchGeneration;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  STATE.abortController = controller;
 
   // Request Arena Master Briefing from Backend (Groq GPT)
   try {
     const res = await fetch("/api/arena-master/brief", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         n_character: nChar,
         p_character: pChar,
@@ -393,9 +428,12 @@ async function summonMasterAndStart() {
     });
 
     const data = await res.json();
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
     if (data.error) {
       appendSystemBanner(`Arena Master error: ${data.error}`, "error");
-      setText(turnStatus, "Arena Master failed to generate briefing.");
+      setText(roundIndicator, "Ready");
+      setText(turnStatus, "Arena Master failed to generate briefing");
+      setText(ribbonStatus, `Error: ${data.error}`);
       STATE.isSimulating = false;
       STATE.currentTurn = null;
       if (stopBtn) stopBtn.disabled = true;
@@ -432,8 +470,12 @@ async function summonMasterAndStart() {
     executeNextTurn();
 
   } catch (err) {
+    if (err && err.name === "AbortError") return;
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
     appendSystemBanner(`Network error calling Arena Master: ${err.message}`, "error");
-    setText(turnStatus, "Error reaching server.");
+    setText(roundIndicator, "Ready");
+    setText(turnStatus, "Error reaching server");
+    setText(ribbonStatus, "Failed to reach server");
     STATE.isSimulating = false;
     STATE.currentTurn = null;
     if (stopBtn) stopBtn.disabled = true;
@@ -441,20 +483,31 @@ async function summonMasterAndStart() {
     if (nCharInput) nCharInput.disabled = false;
     if (pCharInput) pCharInput.disabled = false;
     if (scenarioInput) scenarioInput.disabled = false;
+  } finally {
+    if (STATE.abortController === controller) {
+      STATE.abortController = null;
+    }
   }
 }
 
 function resetSimulation() {
+  clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.nScoreTotal = 0;
   STATE.pScoreTotal = 0;
   STATE.nMsgsCount = 0;
   STATE.pMsgsCount = 0;
   STATE.lastMessage = "";
   STATE.sessionMemory = ""; // Purge memory on reset
+  STATE.nTokens = window.WathsArena.resetTokenTotals();
+  STATE.pTokens = window.WathsArena.resetTokenTotals();
+  STATE.masterTokens = window.WathsArena.resetTokenTotals();
   STATE.currentTurn = null;
   STATE.isSimulating = false;
   STATE.isFinished = false;
   STATE.activeAwaitingScore = false;
+  updateDropdownTelemetry();
 
   if (nCharInput) nCharInput.disabled = false;
   if (pCharInput) pCharInput.disabled = false;
@@ -468,12 +521,15 @@ function resetSimulation() {
   if (chatFeed) {
     chatFeed.innerHTML = `
       <div class="idle-stage-card">
-        <span class="idle-stage-badge">Roleplay arena</span>
+        <div class="idle-stage-top">
+          <span class="idle-stage-badge">Roleplay arena</span>
+          <span class="idle-stage-meta">Groq briefing</span>
+        </div>
         <h3>In-character persona duel</h3>
         <p>Choose a preset or customize both actors and scenario, then click Start to summon the Groq Arena Master.</p>
         <div class="idle-stage-hints">
-          <span>Keys 1–0: score</span>
-          <span>Esc: close settings</span>
+          <span><kbd>1</kbd>–<kbd>0</kbd> fidelity score</span>
+          <span><kbd>Esc</kbd> close settings</span>
         </div>
       </div>
     `;
@@ -481,16 +537,16 @@ function resetSimulation() {
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "";
 
-  setText(roundIndicator, "READY");
+  setText(roundIndicator, "Ready");
   setText(turnStatus, "Configure characters and click Start");
   setText(leaderChip, "Tie (0 - 0)");
-  if (leaderChip) leaderChip.style.color = "var(--text-muted)";
+  if (leaderChip) leaderChip.style.color = "var(--text-3)";
   setText(ribbonStatus, "Ready");
   updateScoreboard();
 }
 
 async function executeNextTurn() {
-  if (STATE.isFinished) return;
+  if (!window.WathsArena.canExecuteTurn(STATE)) return;
   if (checkConcedeCondition()) return;
 
   const bot = STATE.currentTurn;
@@ -514,8 +570,8 @@ async function executeNextTurn() {
   const currentTurnNum = (STATE.nMsgsCount + STATE.pMsgsCount) + 1;
 
   setText(roundIndicator, `Turn ${currentTurnNum} of ${totalTurnsMax}`);
-  setText(turnStatus, `${activeChar} (${bot}) is acting...`);
-  setText(ribbonStatus, `${activeChar} is composing in-character response...`);
+  setText(turnStatus, `${activeChar} (${bot}) is writing`);
+  setText(ribbonStatus, `${activeChar} is composing in-character response`);
   if (nextTurnBtn) nextTurnBtn.disabled = true;
   updateScoreboard();
 
@@ -536,11 +592,16 @@ async function executeNextTurn() {
   const botConfig = window.WathsSettings ? window.WathsSettings.getBotConfig(bot) : {};
   const memoryLimit = botConfig.memory_limit || 500;
   const maxChars = botConfig.max_chars || 200;
+  const capturedGen = STATE.matchGeneration;
+  abortPendingRequest();
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  STATE.abortController = controller;
 
   try {
     const res = await fetch("/api/bot-turn", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         bot: bot,
         mode: "roleplay",
@@ -558,10 +619,11 @@ async function executeNextTurn() {
 
     const data = await res.json();
     typingRow.remove();
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
 
     if (data.error) {
       appendSystemBanner(`${activeChar} error: ${data.error}`, "error");
-      setText(turnStatus, `${activeChar} encountered an error.`);
+      setText(turnStatus, `${activeChar} encountered an error`);
       setText(ribbonStatus, `Error: ${data.error}`);
       if (nextTurnBtn) nextTurnBtn.disabled = false;
       return;
@@ -594,10 +656,16 @@ async function executeNextTurn() {
 
   } catch (err) {
     typingRow.remove();
+    if (err && err.name === "AbortError") return;
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
     appendSystemBanner(`Network error: ${err.message}`, "error");
-    setText(turnStatus, "Network error communicating with server.");
-    setText(ribbonStatus, "Failed to reach server.");
+    setText(turnStatus, "Network error communicating with server");
+    setText(ribbonStatus, "Failed to reach server");
     if (nextTurnBtn) nextTurnBtn.disabled = false;
+  } finally {
+    if (STATE.abortController === controller) {
+      STATE.abortController = null;
+    }
   }
 }
 
@@ -638,14 +706,14 @@ function renderRoleplayMessage(bot, charName, text, maxChars = 200) {
   if (exportBtn) exportBtn.disabled = false;
 
   STATE.activeAwaitingScore = true;
-  setText(turnStatus, `Score ${charName}'s roleplay fidelity (1-10)`);
-  setText(ribbonStatus, `Waiting for judge score...`);
+  setText(turnStatus, `Score ${charName} fidelity (1–10)`);
+  setText(ribbonStatus, "Awaiting judge score");
   if (nextTurnBtn) nextTurnBtn.disabled = true;
 
   const scoreBtns = bubble.querySelectorAll(".score-btn");
   scoreBtns.forEach(btn => {
     btn.addEventListener("click", () => {
-      if (!STATE.activeAwaitingScore) return;
+      if (!window.WathsArena.canScoreTurn(STATE)) return;
       const score = parseInt(btn.getAttribute("data-score"), 10);
       recordScore(bot, score, bubble);
     });
@@ -653,6 +721,7 @@ function renderRoleplayMessage(bot, charName, text, maxChars = 200) {
 }
 
 function recordScore(bot, score, bubbleEl) {
+  if (!window.WathsArena.canScoreTurn(STATE)) return;
   STATE.activeAwaitingScore = false;
 
   if (bot === "N Waths") {
@@ -679,11 +748,13 @@ function recordScore(bot, score, bubbleEl) {
   }
 
   const nextChar = STATE.currentTurn === "N Waths" ? STATE.nChar : STATE.pChar;
-  setText(turnStatus, `Score recorded (+${score}). Next: ${nextChar}`);
-  setText(ribbonStatus, `Ready for next turn.`);
+  setText(turnStatus, `Score recorded (+${score}), next: ${nextChar}`);
+  setText(ribbonStatus, "Ready for next turn");
 
   if (autoAdvanceToggle && autoAdvanceToggle.checked) {
-    setTimeout(() => {
+    clearPendingAdvanceTimer();
+    STATE.autoAdvanceTimer = setTimeout(() => {
+      STATE.autoAdvanceTimer = null;
       executeNextTurn();
     }, 700);
   } else if (nextTurnBtn) {

@@ -15,6 +15,9 @@ const STATE = {
   activeAwaitingScore: false,
   isSimulating: false,
   isFinished: false,
+  autoAdvanceTimer: null,
+  matchGeneration: 0,
+  abortController: null,
 
   // Token usage tracking
   nTokens: { prompt: 0, completion: 0, total: 0 },
@@ -85,7 +88,7 @@ async function fetchBotInfo() {
       if (data["P Waths"]) STATE.botInfo["P Waths"] = data["P Waths"];
       window.WathsArena.checkApiKeyReadiness(STATE.botInfo, turnStatus);
     }
-  } catch (e) {}
+  } catch (e) { }
   updateDropdownTelemetry();
 }
 
@@ -145,7 +148,7 @@ if (exportBtn) {
     window.WathsArena.exportTranscript(chatFeed, "waths-dialogue", `Dialogue Benchmark: ${STATE.topic || "Match"}`);
   });
 }
-window.WathsArena.bindScoringShortcuts(() => STATE.activeAwaitingScore, chatFeed);
+window.WathsArena.bindScoringShortcuts(() => window.WathsArena.canScoreTurn(STATE), chatFeed);
 
 topicInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !STATE.isSimulating) {
@@ -181,9 +184,9 @@ function endSimulationWithConcede(concedingBot, winningBot) {
   STATE.sessionMemory = ""; // Purge in-session memory on conclude
   updateScoreboard();
 
-  turnStatus.textContent = `${concedingBot} Conceded!`;
-  roundIndicator.textContent = "Arena Finished";
-  ribbonStatus.textContent = `${concedingBot} stopped: Mathematical defeat.`;
+  turnStatus.textContent = `${concedingBot} conceded`;
+  roundIndicator.textContent = "Match finished";
+  ribbonStatus.textContent = `${concedingBot} stopped: mathematical defeat`;
   nextTurnBtn.disabled = true;
   stopBtn.disabled = true;
   startBtn.disabled = false;
@@ -208,7 +211,7 @@ function endSimulationNormal() {
   STATE.sessionMemory = ""; // Purge in-session memory on conclude
   updateScoreboard();
 
-  roundIndicator.textContent = `${STATE.maxRounds} / ${STATE.maxRounds} Rounds Completed`;
+  roundIndicator.textContent = `${STATE.maxRounds} / ${STATE.maxRounds} rounds completed`;
   nextTurnBtn.disabled = true;
   stopBtn.disabled = true;
   startBtn.disabled = false;
@@ -216,26 +219,44 @@ function endSimulationNormal() {
 
   let winnerText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
-    winnerText = `Evaluation complete. Winner: N Waths (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: N Waths (${STATE.nScoreTotal} to ${STATE.pScoreTotal} pts)`;
     saveWinStat("N Waths");
   } else if (STATE.pScoreTotal > STATE.nScoreTotal) {
-    winnerText = `Evaluation complete. Winner: P Waths (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
+    winnerText = `Evaluation complete — winner: P Waths (${STATE.pScoreTotal} to ${STATE.nScoreTotal} pts)`;
     saveWinStat("P Waths");
   } else {
-    winnerText = `Evaluation complete. Parity reached: Draw at ${STATE.nScoreTotal} pts.`;
+    winnerText = `Evaluation complete — draw at ${STATE.nScoreTotal} pts`;
     saveWinStat("Tie");
   }
 
-  turnStatus.textContent = "Simulation Complete";
-  ribbonStatus.textContent = `All ${STATE.maxRounds} rounds finished.`;
+  turnStatus.textContent = "Match complete";
+  ribbonStatus.textContent = `All ${STATE.maxRounds} rounds finished`;
   appendSystemBanner(winnerText, "winner");
+}
+
+function clearPendingAdvanceTimer() {
+  if (STATE.autoAdvanceTimer) {
+    clearTimeout(STATE.autoAdvanceTimer);
+    STATE.autoAdvanceTimer = null;
+  }
+}
+
+function abortPendingRequest() {
+  if (STATE.abortController) {
+    STATE.abortController.abort();
+    STATE.abortController = null;
+  }
 }
 
 function stopSimulationMidway() {
   if (!STATE.isSimulating || STATE.isFinished) return;
 
+  clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.isFinished = true;
   STATE.isSimulating = false;
+  STATE.activeAwaitingScore = false;
   STATE.currentTurn = null;
   STATE.sessionMemory = ""; // Purge in-session memory on conclude
   updateScoreboard();
@@ -245,11 +266,11 @@ function stopSimulationMidway() {
   startBtn.disabled = false;
   topicInput.disabled = false;
 
-  turnStatus.textContent = "Benchmark Halted by Operator";
+  turnStatus.textContent = "Match halted by operator";
   roundIndicator.textContent = "Halted";
-  ribbonStatus.textContent = "Execution halted by operator.";
+  ribbonStatus.textContent = "Execution halted by operator";
 
-  appendSystemBanner("Benchmark halted by operator.", "stopped");
+  appendSystemBanner("Match halted by operator", "stopped");
 
   let decisionText = "";
   if (STATE.nScoreTotal > STATE.pScoreTotal) {
@@ -277,6 +298,9 @@ function startSimulation() {
     return;
   }
 
+  clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.topic = topic;
   STATE.nScoreTotal = 0;
   STATE.pScoreTotal = 0;
@@ -284,35 +308,32 @@ function startSimulation() {
   STATE.pMsgsCount = 0;
   STATE.lastMessage = "";
   STATE.sessionMemory = ""; // Reset memory for fresh match session
+  STATE.nTokens = window.WathsArena.resetTokenTotals();
+  STATE.pTokens = window.WathsArena.resetTokenTotals();
   STATE.isSimulating = true;
   STATE.isFinished = false;
   STATE.activeAwaitingScore = false;
   STATE.currentTurn = "N Waths"; // N Waths starts
+  updateDropdownTelemetry();
 
   // Reset UI
-  chatFeed.innerHTML = `
-    <div class="idle-stage-card">
-      <span class="idle-stage-badge">Dialogue arena</span>
-      <h3>Synchronous head-to-head debate</h3>
-      <p>Enter a topic or pick a preset above, then click Start. Click either actor card to inspect live model and token telemetry.</p>
-      <div class="idle-stage-hints">
-        <span>Keys 1–0: score</span>
-        <span>Esc: close settings</span>
-      </div>
-    </div>
-  `;
+  chatFeed.innerHTML = "";
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "none";
   topicInput.disabled = true;
   startBtn.disabled = true;
   stopBtn.disabled = false;
+  if (exportBtn) exportBtn.disabled = true;
 
-  appendSystemBanner(`Arena Started on topic: "${topic}" (${STATE.maxRounds} msgs cap each)`);
+  appendSystemBanner(`Match started on "${topic}" (${STATE.maxRounds} msgs cap each)`);
   updateScoreboard();
   executeNextTurn();
 }
 
 function resetSimulation() {
+  clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.topic = "";
   STATE.nScoreTotal = 0;
   STATE.pScoreTotal = 0;
@@ -320,10 +341,13 @@ function resetSimulation() {
   STATE.pMsgsCount = 0;
   STATE.lastMessage = "";
   STATE.sessionMemory = ""; // Clear memory on reset
+  STATE.nTokens = window.WathsArena.resetTokenTotals();
+  STATE.pTokens = window.WathsArena.resetTokenTotals();
   STATE.currentTurn = null;
   STATE.isSimulating = false;
   STATE.isFinished = false;
   STATE.activeAwaitingScore = false;
+  updateDropdownTelemetry();
 
   topicInput.disabled = false;
   startBtn.disabled = false;
@@ -333,28 +357,31 @@ function resetSimulation() {
 
   chatFeed.innerHTML = `
     <div class="idle-stage-card">
-      <span class="idle-stage-badge">Dialogue arena</span>
+      <div class="idle-stage-top">
+        <span class="idle-stage-badge">Dialogue arena</span>
+        <span class="idle-stage-meta">Sync turn loop</span>
+      </div>
       <h3>Synchronous head-to-head debate</h3>
       <p>Enter a topic or pick a preset above, then click Start. Click either actor card to inspect live model and token telemetry.</p>
       <div class="idle-stage-hints">
-        <span>Keys 1–0: score</span>
-        <span>Esc: close settings</span>
+        <span><kbd>1</kbd>–<kbd>0</kbd> score turn</span>
+        <span><kbd>Esc</kbd> close settings</span>
       </div>
     </div>
   `;
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "";
 
-  roundIndicator.textContent = "READY";
+  roundIndicator.textContent = "Ready";
   turnStatus.textContent = "Enter a topic above and click Start";
   leaderChip.textContent = "Tie (0 - 0)";
-  leaderChip.style.color = "var(--text-muted)";
+  leaderChip.style.color = "var(--text-3)";
   ribbonStatus.textContent = "Ready";
   updateScoreboard();
 }
 
 async function executeNextTurn() {
-  if (STATE.isFinished) return;
+  if (!window.WathsArena.canExecuteTurn(STATE)) return;
 
   // Check forfeit
   if (checkConcedeCondition()) return;
@@ -378,8 +405,8 @@ async function executeNextTurn() {
   const currentTurnNum = (STATE.nMsgsCount + STATE.pMsgsCount) + 1;
 
   roundIndicator.textContent = `Turn ${currentTurnNum} of ${totalTurnsMax}`;
-  turnStatus.textContent = `${bot} is composing message...`;
-  ribbonStatus.textContent = `${bot} is thinking...`;
+  turnStatus.textContent = `${bot} is writing`;
+  ribbonStatus.textContent = `${bot} is writing`;
   nextTurnBtn.disabled = true;
   updateScoreboard();
 
@@ -400,11 +427,16 @@ async function executeNextTurn() {
   const botConfig = window.WathsSettings ? window.WathsSettings.getBotConfig(bot) : {};
   const memoryLimit = botConfig.memory_limit || 500;
   const maxChars = botConfig.max_chars || 200;
+  const capturedGen = STATE.matchGeneration;
+  abortPendingRequest();
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  STATE.abortController = controller;
 
   try {
     const res = await fetch("/api/bot-turn", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         bot: bot,
         topic: STATE.topic,
@@ -416,10 +448,11 @@ async function executeNextTurn() {
 
     const data = await res.json();
     typingRow.remove();
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
 
     if (data.error) {
       appendSystemBanner(`${bot} error: ${data.error}`, "error");
-      turnStatus.textContent = `${bot} encountered an error.`;
+      turnStatus.textContent = `${bot} encountered an error`;
       ribbonStatus.textContent = `Error: ${data.error}`;
       nextTurnBtn.disabled = false;
       return;
@@ -453,10 +486,16 @@ async function executeNextTurn() {
 
   } catch (err) {
     typingRow.remove();
+    if (err && err.name === "AbortError") return;
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
     appendSystemBanner(`Network error: ${err.message}`, "error");
-    turnStatus.textContent = "Network error communicating with server.";
-    ribbonStatus.textContent = "Failed to reach server.";
+    turnStatus.textContent = "Network error communicating with server";
+    ribbonStatus.textContent = "Failed to reach server";
     nextTurnBtn.disabled = false;
+  } finally {
+    if (STATE.abortController === controller) {
+      STATE.abortController = null;
+    }
   }
 }
 
@@ -497,15 +536,15 @@ function renderBotMessage(bot, text, maxChars = 200) {
   if (exportBtn) exportBtn.disabled = false;
 
   STATE.activeAwaitingScore = true;
-  turnStatus.textContent = `Please score ${bot}'s response (1-10)`;
-  ribbonStatus.textContent = `Waiting for score...`;
+  turnStatus.textContent = `Score ${bot} response (1–10)`;
+  ribbonStatus.textContent = "Awaiting score";
   nextTurnBtn.disabled = true;
 
   // Rating buttons logic
   const scoreBtns = bubble.querySelectorAll(".score-btn");
   scoreBtns.forEach(btn => {
     btn.addEventListener("click", () => {
-      if (!STATE.activeAwaitingScore) return;
+      if (!window.WathsArena.canScoreTurn(STATE)) return;
 
       const score = parseInt(btn.getAttribute("data-score"), 10);
       recordScore(bot, score, bubble);
@@ -514,6 +553,7 @@ function renderBotMessage(bot, text, maxChars = 200) {
 }
 
 function recordScore(bot, score, bubbleEl) {
+  if (!window.WathsArena.canScoreTurn(STATE)) return;
   STATE.activeAwaitingScore = false;
 
   if (bot === "N Waths") {
@@ -541,11 +581,13 @@ function recordScore(bot, score, bubbleEl) {
     return;
   }
 
-  turnStatus.textContent = `Score recorded (+${score}). Next: ${STATE.currentTurn}`;
-  ribbonStatus.textContent = `Ready for next turn.`;
+  turnStatus.textContent = `Score recorded (+${score}), next: ${STATE.currentTurn}`;
+  ribbonStatus.textContent = "Ready for next turn";
 
   if (autoAdvanceToggle.checked) {
-    setTimeout(() => {
+    clearPendingAdvanceTimer();
+    STATE.autoAdvanceTimer = setTimeout(() => {
+      STATE.autoAdvanceTimer = null;
       executeNextTurn();
     }, 700);
   } else {

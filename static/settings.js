@@ -60,13 +60,17 @@
   }
 
   function updateNavBadges() {
-    // Update card memory gauges and rings
+    // Update card memory gauges, bars, and rings
     const nMemG = document.getElementById("nMemGaugeVal");
     const pMemG = document.getElementById("pMemGaugeVal");
     if (nMemG) nMemG.textContent = currentSettings.n.memory_limit;
     if (pMemG) pMemG.textContent = currentSettings.p.memory_limit;
     updateGaugeRing("nMemGauge", (currentSettings.n.memory_limit / 2000) * 100);
     updateGaugeRing("pMemGauge", (currentSettings.p.memory_limit / 2000) * 100);
+    const nMemBar = document.getElementById("nMemBar");
+    const pMemBar = document.getElementById("pMemBar");
+    if (nMemBar) nMemBar.style.width = `${Math.max(5, Math.min(100, Math.round((currentSettings.n.memory_limit / 2000) * 100)))}%`;
+    if (pMemBar) pMemBar.style.width = `${Math.max(5, Math.min(100, Math.round((currentSettings.p.memory_limit / 2000) * 100)))}%`;
 
     // Update actor card model snippets
     const nSnippet = document.getElementById("nProfileSnippet");

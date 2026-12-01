@@ -19,7 +19,7 @@
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) return JSON.parse(raw);
-    } catch (e) {}
+    } catch (e) { }
     return { nWins: 0, pWins: 0, ties: 0, totalMatches: 0 };
   }
 
@@ -32,7 +32,7 @@
 
     try {
       localStorage.setItem(storageKey, JSON.stringify(stats));
-    } catch (e) {}
+    } catch (e) { }
     return stats;
   }
 
@@ -87,6 +87,14 @@
     });
   }
 
+  function clampRoundLimit(rawVal) {
+    const val = parseInt(rawVal, 10);
+    if (isNaN(val)) return null;
+    if (val > 20) return 20;
+    if (val < 1) return 1;
+    return val;
+  }
+
   function bindLimitControls({ limitPills, customLimitInput, state, onChange }) {
     limitPills.forEach(pill => {
       pill.addEventListener("click", () => {
@@ -102,21 +110,23 @@
     if (customLimitInput) {
       customLimitInput.addEventListener("input", () => {
         if (state.isSimulating) return;
-        let val = parseInt(customLimitInput.value, 10);
-        if (isNaN(val)) return;
-        if (val > 20) {
-          val = 20;
-          customLimitInput.value = "20";
-        }
-        if (val < 1) {
-          val = 1;
-          customLimitInput.value = "1";
-        }
+        const val = clampRoundLimit(customLimitInput.value);
+        if (val === null) return;
+        customLimitInput.value = String(val);
         limitPills.forEach(p => p.classList.remove("active"));
         state.maxRounds = val;
         if (onChange) onChange();
       });
     }
+  }
+
+  function computeScoreLeadShare(nScore, pScore) {
+    const safeN = Math.max(0, Number(nScore) || 0);
+    const safeP = Math.max(0, Number(pScore) || 0);
+    const total = safeN + safeP;
+    if (total <= 0) return { nShare: 50, pShare: 50 };
+    const nShare = Math.round((safeN / total) * 100);
+    return { nShare, pShare: 100 - nShare };
   }
 
   function appendSystemBanner(chatFeed, chatViewport, text, type = "normal") {
@@ -145,10 +155,10 @@
 
     if (state.nScoreTotal > state.pScoreTotal) {
       setText(leaderChip, `${nLabel} leads (+${state.nScoreTotal - state.pScoreTotal})`);
-      if (leaderChip) leaderChip.style.color = "var(--gold-primary)";
+      if (leaderChip) leaderChip.style.color = "var(--accent)";
     } else if (state.pScoreTotal > state.nScoreTotal) {
       setText(leaderChip, `${pLabel} leads (+${state.pScoreTotal - state.nScoreTotal})`);
-      if (leaderChip) leaderChip.style.color = "var(--color-p)";
+      if (leaderChip) leaderChip.style.color = "var(--text-2)";
     } else {
       setText(leaderChip, `Tie (${state.nScoreTotal} - ${state.pScoreTotal})`);
       if (leaderChip) leaderChip.style.color = "var(--text-3)";
@@ -167,6 +177,14 @@
     if (nCard && pCard) {
       nCard.classList.toggle("active-turn", state.currentTurn === "N Waths");
       pCard.classList.toggle("active-turn", state.currentTurn === "P Waths");
+    }
+
+    const leadN = document.getElementById("scoreLeadN");
+    const leadP = document.getElementById("scoreLeadP");
+    if (leadN && leadP) {
+      const { nShare, pShare } = computeScoreLeadShare(state.nScoreTotal, state.pScoreTotal);
+      leadN.style.width = `${nShare}%`;
+      leadP.style.width = `${pShare}%`;
     }
   }
 
@@ -203,22 +221,28 @@
     });
   }
 
-  function exportTranscript(chatFeed, filenamePrefix, metaTitle) {
-    if (!chatFeed) return;
+  function buildTranscriptMarkdown(chatFeed, metaTitle) {
+    if (!chatFeed) return "";
     const lines = [`# ${metaTitle}`, ""];
     chatFeed.querySelectorAll(".msg-row, .system-pill").forEach(el => {
       if (el.classList.contains("system-pill")) {
-        lines.push(`> ${el.textContent.trim()}`, "");
+        lines.push(`> ${(el.textContent || "").trim()}`, "");
         return;
       }
-      const author = el.querySelector(".msg-author")?.textContent.trim() || "Actor";
-      const body = el.querySelector(".msg-text")?.textContent.trim() || "";
-      const rated = el.querySelector(".rated-pill")?.textContent.trim() || "";
+      const author = (el.querySelector(".msg-author")?.textContent || "Actor").trim();
+      const body = (el.querySelector(".msg-text")?.textContent || "").trim();
+      const rated = (el.querySelector(".rated-pill")?.textContent || "").trim();
       lines.push(`**${author}**: ${body}`);
       if (rated) lines.push(`_${rated}_`);
       lines.push("");
     });
-    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    return lines.join("\n");
+  }
+
+  function exportTranscript(chatFeed, filenamePrefix, metaTitle) {
+    if (!chatFeed) return;
+    const markdown = buildTranscriptMarkdown(chatFeed, metaTitle);
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -227,6 +251,27 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  }
+
+  function canExecuteTurn(state) {
+    return Boolean(state && state.isSimulating && !state.isFinished);
+  }
+
+  function canScoreTurn(state) {
+    return Boolean(canExecuteTurn(state) && state.activeAwaitingScore);
+  }
+
+  function isActiveMatchGeneration(state, capturedGeneration) {
+    return Boolean(canExecuteTurn(state) && state.matchGeneration === capturedGeneration);
+  }
+
+  function resetTokenTotals() {
+    return { prompt: 0, completion: 0, total: 0 };
+  }
+
+  function shouldEnableExport(state) {
+    if (!state) return false;
+    return (Number(state.nMsgsCount) || 0) + (Number(state.pMsgsCount) || 0) > 0;
   }
 
   function checkApiKeyReadiness(botInfo, turnStatusEl) {
@@ -245,12 +290,20 @@
     saveWinStat,
     updateTelemetry,
     bindTelemetryDropdowns,
+    clampRoundLimit,
     bindLimitControls,
+    computeScoreLeadShare,
     appendSystemBanner,
     updateScoreboardUI,
     evaluateMatchEnd,
     bindScoringShortcuts,
+    buildTranscriptMarkdown,
     exportTranscript,
+    canExecuteTurn,
+    canScoreTurn,
+    isActiveMatchGeneration,
+    resetTokenTotals,
+    shouldEnableExport,
     checkApiKeyReadiness
   };
 })();
