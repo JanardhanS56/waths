@@ -72,6 +72,17 @@ body {
   outline-offset: 2px;
 }
 
+.icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
 .app-container {
   display: flex;
   flex-direction: column;
@@ -429,7 +440,8 @@ body {
 
 .scenario-search-icon {
   color: var(--text-3);
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .scenario-capsule-input {
@@ -599,7 +611,8 @@ body {
 }
 
 .master-scale-icon {
-  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
   color: var(--text-2);
   flex-shrink: 0;
 }
@@ -1468,6 +1481,9 @@ body {
 }
 
 .btn-next-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   height: 32px;
   background: var(--bg-card);
   color: var(--text-1);
@@ -1543,8 +1559,10 @@ body {
   background: transparent;
   border: none;
   color: var(--text-3);
-  font-size: 16px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px;
   border-radius: 4px;
 }
@@ -1681,8 +1699,9 @@ body {
   background: transparent;
   border: none;
   color: var(--text-2);
-  font-size: 14px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;

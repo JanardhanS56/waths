@@ -34,16 +34,18 @@
 
       <div class="nav-right">
         <button id="startBtn" class="btn-nav-start" title="Start Dialogue Debate">
-          START ▶
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          START
         </button>
         <button id="stopBtn" class="btn-nav-stop" disabled title="Halt current match">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
           STOP
         </button>
         <button id="resetBtn" class="btn-nav-reset" title="Reset Arena">
-          ↺
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
         <button id="settingsBtn" class="btn-settings-trigger" title="Arena Bot Configurations">
-          ⚙️
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         </button>
       </div>
     </header>
@@ -52,7 +54,9 @@
     <section class="setup-bar">
       <div class="setup-main-row setup-main-single">
         <div class="scenario-capsule">
-          <span class="scenario-search-icon">⚔️</span>
+          <span class="scenario-search-icon">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
           <input 
             type="text" 
             id="topicInput" 
@@ -170,7 +174,7 @@
           <div class="idle-stage-card">
             <span class="idle-stage-badge">Dialogue Arena // Ready</span>
             <h3>Synchronous Head-to-Head Debate</h3>
-            <p>Enter a custom topic or pick a preset above, then click <strong>START ▶</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
+            <p>Enter a custom topic or pick a preset above, then click <strong>START</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
             <div class="idle-stage-hints">
               <span>Keys 1–0: Quick Score</span>
               <span>Esc: Close Settings</span>
@@ -191,11 +195,15 @@
               <span><strong>OpenRouter</strong> <span id="docketPModel">llama-3.2-3b-instruct</span></span>
             </div>
             <div class="docket-spec-badge">
-              <span class="docket-badge-ring">▤</span>
+              <span class="docket-badge-ring">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              </span>
               <span><strong id="docketCharCap">≤ 200</strong> char</span>
             </div>
             <div class="docket-spec-badge">
-              <span class="docket-badge-ring">🛡</span>
+              <span class="docket-badge-ring">
+                <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+              </span>
               <span><strong id="docketMemCap">500c</strong> rolling memory</span>
             </div>
           </div>
@@ -279,23 +287,28 @@
           <span>Auto-trigger next turn...</span>
         </label>
         <button id="exportBtn" class="btn-next-pill" title="Export Match Transcript (.md)" disabled>
-          Export ↓
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export
         </button>
         <button id="nextTurnBtn" class="btn-next-pill" disabled>
-          Next Turn ➔
+          Next Turn
+          <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
       </div>
     </footer>
   </div>
 
-  <!-- Settings Modal (Matching Image 2) -->
+  <!-- Settings Modal -->
   <div class="modal-overlay" id="settingsModal" style="display: none;">
     <div class="settings-modal-card">
       <div class="settings-modal-header">
         <div class="settings-modal-title">
-          <span>⚙</span> ARENA BOT CONFIGURATIONS
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          ARENA BOT CONFIGURATIONS
         </div>
-        <button class="modal-close-btn" id="closeSettingsBtn" title="Close Settings">✕</button>
+        <button class="modal-close-btn" id="closeSettingsBtn" title="Close Settings">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <div class="settings-modal-body">
@@ -369,9 +382,9 @@
             <div class="stepper-row">
               <span class="stepper-label">Top-P</span>
               <div class="stepper-capsule">
-                <button type="button" class="stepper-btn" id="nTopPDec">–</button>
+                <button type="button" class="stepper-btn" id="nTopPDec" aria-label="Decrease N Top-P"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <span class="stepper-val" id="nTopPVal">0.90</span>
-                <button type="button" class="stepper-btn" id="nTopPInc">+</button>
+                <button type="button" class="stepper-btn" id="nTopPInc" aria-label="Increase N Top-P"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <input type="range" id="nTopPRange" min="0.1" max="1.0" step="0.05" value="0.9" style="display:none;" />
               </div>
             </div>
@@ -379,9 +392,9 @@
             <div class="stepper-row">
               <span class="stepper-label">Max Tokens</span>
               <div class="stepper-capsule">
-                <button type="button" class="stepper-btn" id="nTokensDec">–</button>
+                <button type="button" class="stepper-btn" id="nTokensDec" aria-label="Decrease N Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <span class="stepper-val" id="nTokensVal">450</span>
-                <button type="button" class="stepper-btn" id="nTokensInc">+</button>
+                <button type="button" class="stepper-btn" id="nTokensInc" aria-label="Increase N Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <input type="number" id="nMaxTokensInput" min="50" max="1000" value="450" style="display:none;" />
               </div>
             </div>
@@ -456,9 +469,9 @@
             <div class="stepper-row">
               <span class="stepper-label">Top-P</span>
               <div class="stepper-capsule">
-                <button type="button" class="stepper-btn" id="pTopPDec">–</button>
+                <button type="button" class="stepper-btn" id="pTopPDec" aria-label="Decrease P Top-P"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <span class="stepper-val" id="pTopPVal">0.90</span>
-                <button type="button" class="stepper-btn" id="pTopPInc">+</button>
+                <button type="button" class="stepper-btn" id="pTopPInc" aria-label="Increase P Top-P"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <input type="range" id="pTopPRange" min="0.1" max="1.0" step="0.05" value="0.9" style="display:none;" />
               </div>
             </div>
@@ -466,9 +479,9 @@
             <div class="stepper-row">
               <span class="stepper-label">Max Tokens</span>
               <div class="stepper-capsule">
-                <button type="button" class="stepper-btn" id="pTokensDec">–</button>
+                <button type="button" class="stepper-btn" id="pTokensDec" aria-label="Decrease P Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <span class="stepper-val" id="pTokensVal">200</span>
-                <button type="button" class="stepper-btn" id="pTokensInc">+</button>
+                <button type="button" class="stepper-btn" id="pTokensInc" aria-label="Increase P Max Tokens"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
                 <input type="number" id="pMaxTokensInput" min="50" max="1000" value="200" style="display:none;" />
               </div>
             </div>

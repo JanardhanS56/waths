@@ -294,7 +294,7 @@ function startSimulation() {
     <div class="idle-stage-card">
       <span class="idle-stage-badge">Dialogue Arena // Ready</span>
       <h3>Synchronous Head-to-Head Debate</h3>
-      <p>Enter a custom topic or pick a preset above, then click <strong>START ▶</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
+      <p>Enter a custom topic or pick a preset above, then click <strong>START</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
       <div class="idle-stage-hints">
         <span>Keys 1–0: Quick Score</span>
         <span>Esc: Close Settings</span>
@@ -335,7 +335,7 @@ function resetSimulation() {
     <div class="idle-stage-card">
       <span class="idle-stage-badge">Dialogue Arena // Ready</span>
       <h3>Synchronous Head-to-Head Debate</h3>
-      <p>Enter a custom topic or pick a preset above, then click <strong>START ▶</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
+      <p>Enter a custom topic or pick a preset above, then click <strong>START</strong>. Click either actor card to inspect live model &amp; token telemetry.</p>
       <div class="idle-stage-hints">
         <span>Keys 1–0: Quick Score</span>
         <span>Esc: Close Settings</span>

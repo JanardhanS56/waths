@@ -168,7 +168,7 @@ if (pCharInput) pCharInput.addEventListener("input", syncCharacterBadges);
 const clearScenarioBtn = document.getElementById("clearScenarioBtn");
 if (clearScenarioBtn && scenarioInput) {
   scenarioInput.addEventListener("input", () => {
-    clearScenarioBtn.style.display = scenarioInput.value ? "inline-block" : "none";
+    clearScenarioBtn.style.display = scenarioInput.value ? "inline-flex" : "none";
   });
   clearScenarioBtn.addEventListener("click", () => {
     scenarioInput.value = "";
@@ -184,7 +184,7 @@ presetPills.forEach(pill => {
     nCharInput.value = pill.getAttribute("data-n");
     pCharInput.value = pill.getAttribute("data-p");
     scenarioInput.value = pill.getAttribute("data-scenario");
-    if (clearScenarioBtn) clearScenarioBtn.style.display = "inline-block";
+    if (clearScenarioBtn) clearScenarioBtn.style.display = "inline-flex";
     syncCharacterBadges();
   });
 });
@@ -425,7 +425,7 @@ async function summonMasterAndStart() {
     setText(briefNRole, STATE.briefing?.n_role_context || `${nChar} persona`);
     setText(briefPRole, STATE.briefing?.p_role_context || `${pChar} persona`);
 
-    appendSystemBanner(`⚖️ Arena Master set scene: "${STATE.briefing?.scenario_summary || 'Duel active'}"`);
+    appendSystemBanner(`Arena Master set scene: "${STATE.briefing?.scenario_summary || 'Duel active'}"`);
     updateScoreboard();
 
     // Start with first turn
@@ -470,7 +470,7 @@ function resetSimulation() {
       <div class="idle-stage-card">
         <span class="idle-stage-badge">Roleplay Arena // Ready</span>
         <h3>In-Character Persona Duel</h3>
-        <p>Choose a preset or customize both actors and scenario, then click <strong>START ▶</strong> to summon the Groq Arena Master.</p>
+        <p>Choose a preset or customize both actors and scenario, then click <strong>START</strong> to summon the Groq Arena Master.</p>
         <div class="idle-stage-hints">
           <span>Keys 1–0: Fidelity Score</span>
           <span>Esc: Close Settings</span>
