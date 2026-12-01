@@ -261,6 +261,11 @@
     return { prompt: 0, completion: 0, total: 0 };
   }
 
+  function shouldEnableExport(state) {
+    if (!state) return false;
+    return (Number(state.nMsgsCount) || 0) + (Number(state.pMsgsCount) || 0) > 0;
+  }
+
   function checkApiKeyReadiness(botInfo, turnStatusEl) {
     const missing = Object.entries(botInfo || {})
       .filter(([, info]) => info && info.has_key === false)
@@ -288,6 +293,7 @@
     exportTranscript,
     canExecuteTurn,
     resetTokenTotals,
+    shouldEnableExport,
     checkApiKeyReadiness
   };
 })();

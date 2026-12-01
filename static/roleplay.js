@@ -318,7 +318,7 @@ function stopSimulationMidway() {
 
   if (stopBtn) stopBtn.disabled = true;
   if (nextTurnBtn) nextTurnBtn.disabled = true;
-  if (exportBtn) exportBtn.disabled = true;
+  if (exportBtn) exportBtn.disabled = !window.WathsArena.shouldEnableExport(STATE);
   if (startBtn) startBtn.disabled = false;
   if (nCharInput) nCharInput.disabled = false;
   if (pCharInput) pCharInput.disabled = false;
