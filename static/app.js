@@ -348,7 +348,7 @@ function resetSimulation() {
   roundIndicator.textContent = "READY";
   turnStatus.textContent = "Enter a topic above and click Start";
   leaderChip.textContent = "Tie (0 - 0)";
-  leaderChip.style.color = "var(--text-muted)";
+  leaderChip.style.color = "var(--text-3)";
   ribbonStatus.textContent = "Ready";
   updateScoreboard();
 }

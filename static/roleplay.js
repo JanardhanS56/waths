@@ -484,7 +484,7 @@ function resetSimulation() {
   setText(roundIndicator, "READY");
   setText(turnStatus, "Configure characters and click Start");
   setText(leaderChip, "Tie (0 - 0)");
-  if (leaderChip) leaderChip.style.color = "var(--text-muted)";
+  if (leaderChip) leaderChip.style.color = "var(--text-3)";
   setText(ribbonStatus, "Ready");
   updateScoreboard();
 }

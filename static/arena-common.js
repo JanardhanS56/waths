@@ -145,10 +145,10 @@
 
     if (state.nScoreTotal > state.pScoreTotal) {
       setText(leaderChip, `${nLabel} leads (+${state.nScoreTotal - state.pScoreTotal})`);
-      if (leaderChip) leaderChip.style.color = "var(--gold-primary)";
+      if (leaderChip) leaderChip.style.color = "var(--accent)";
     } else if (state.pScoreTotal > state.nScoreTotal) {
       setText(leaderChip, `${pLabel} leads (+${state.pScoreTotal - state.nScoreTotal})`);
-      if (leaderChip) leaderChip.style.color = "var(--color-p)";
+      if (leaderChip) leaderChip.style.color = "var(--text-2)";
     } else {
       setText(leaderChip, `Tie (${state.nScoreTotal} - ${state.pScoreTotal})`);
       if (leaderChip) leaderChip.style.color = "var(--text-3)";
