@@ -19,6 +19,8 @@ const STATE = {
   isSimulating: false,
   isFinished: false,
   autoAdvanceTimer: null,
+  matchGeneration: 0,
+  abortController: null,
 
   // Token tracking
   nTokens: { prompt: 0, completion: 0, total: 0 },
@@ -306,10 +308,19 @@ function clearPendingAdvanceTimer() {
   }
 }
 
+function abortPendingRequest() {
+  if (STATE.abortController) {
+    STATE.abortController.abort();
+    STATE.abortController = null;
+  }
+}
+
 function stopSimulationMidway() {
   if (!STATE.isSimulating || STATE.isFinished) return;
 
   clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.isFinished = true;
   STATE.isSimulating = false;
   STATE.activeAwaitingScore = false;
@@ -360,6 +371,8 @@ async function summonMasterAndStart() {
   }
 
   clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.nChar = nChar;
   STATE.pChar = pChar;
   STATE.scenario = scenario;
@@ -387,6 +400,8 @@ async function summonMasterAndStart() {
   if (scenarioInput) scenarioInput.disabled = true;
   if (startBtn) startBtn.disabled = true;
   if (stopBtn) stopBtn.disabled = false;
+  if (exportBtn) exportBtn.disabled = true;
+  if (masterBriefingCard) masterBriefingCard.style.display = "none";
   if (chatFeed) chatFeed.innerHTML = "";
   const archedDocket = document.getElementById("archedDocket");
   if (archedDocket) archedDocket.style.display = "none";
@@ -395,11 +410,16 @@ async function summonMasterAndStart() {
   setText(ribbonStatus, "Generating roleplay directives");
   setText(roundIndicator, "Briefing");
 
+  const capturedGen = STATE.matchGeneration;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  STATE.abortController = controller;
+
   // Request Arena Master Briefing from Backend (Groq GPT)
   try {
     const res = await fetch("/api/arena-master/brief", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         n_character: nChar,
         p_character: pChar,
@@ -408,9 +428,12 @@ async function summonMasterAndStart() {
     });
 
     const data = await res.json();
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
     if (data.error) {
-      appendSystemBanner(`⚠️ Arena Master Error: ${data.error}`, "error");
-      setText(turnStatus, "Arena Master failed to generate briefing.");
+      appendSystemBanner(`Arena Master error: ${data.error}`, "error");
+      setText(roundIndicator, "Ready");
+      setText(turnStatus, "Arena Master failed to generate briefing");
+      setText(ribbonStatus, `Error: ${data.error}`);
       STATE.isSimulating = false;
       STATE.currentTurn = null;
       if (stopBtn) stopBtn.disabled = true;
@@ -447,8 +470,12 @@ async function summonMasterAndStart() {
     executeNextTurn();
 
   } catch (err) {
-    appendSystemBanner(`⚠️ Network error calling Arena Master: ${err.message}`, "error");
-    setText(turnStatus, "Error reaching server.");
+    if (err && err.name === "AbortError") return;
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
+    appendSystemBanner(`Network error calling Arena Master: ${err.message}`, "error");
+    setText(roundIndicator, "Ready");
+    setText(turnStatus, "Error reaching server");
+    setText(ribbonStatus, "Failed to reach server");
     STATE.isSimulating = false;
     STATE.currentTurn = null;
     if (stopBtn) stopBtn.disabled = true;
@@ -456,11 +483,17 @@ async function summonMasterAndStart() {
     if (nCharInput) nCharInput.disabled = false;
     if (pCharInput) pCharInput.disabled = false;
     if (scenarioInput) scenarioInput.disabled = false;
+  } finally {
+    if (STATE.abortController === controller) {
+      STATE.abortController = null;
+    }
   }
 }
 
 function resetSimulation() {
   clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.nScoreTotal = 0;
   STATE.pScoreTotal = 0;
   STATE.nMsgsCount = 0;
@@ -559,11 +592,16 @@ async function executeNextTurn() {
   const botConfig = window.WathsSettings ? window.WathsSettings.getBotConfig(bot) : {};
   const memoryLimit = botConfig.memory_limit || 500;
   const maxChars = botConfig.max_chars || 200;
+  const capturedGen = STATE.matchGeneration;
+  abortPendingRequest();
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  STATE.abortController = controller;
 
   try {
     const res = await fetch("/api/bot-turn", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         bot: bot,
         mode: "roleplay",
@@ -581,10 +619,11 @@ async function executeNextTurn() {
 
     const data = await res.json();
     typingRow.remove();
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
 
     if (data.error) {
-      appendSystemBanner(`⚠️ ${activeChar} Error: ${data.error}`, "error");
-      setText(turnStatus, `${activeChar} encountered an error.`);
+      appendSystemBanner(`${activeChar} error: ${data.error}`, "error");
+      setText(turnStatus, `${activeChar} encountered an error`);
       setText(ribbonStatus, `Error: ${data.error}`);
       if (nextTurnBtn) nextTurnBtn.disabled = false;
       return;
@@ -617,10 +656,16 @@ async function executeNextTurn() {
 
   } catch (err) {
     typingRow.remove();
-    appendSystemBanner(`⚠️ Network Error: ${err.message}`, "error");
-    setText(turnStatus, "Network error communicating with server.");
-    setText(ribbonStatus, "Failed to reach server.");
+    if (err && err.name === "AbortError") return;
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
+    appendSystemBanner(`Network error: ${err.message}`, "error");
+    setText(turnStatus, "Network error communicating with server");
+    setText(ribbonStatus, "Failed to reach server");
     if (nextTurnBtn) nextTurnBtn.disabled = false;
+  } finally {
+    if (STATE.abortController === controller) {
+      STATE.abortController = null;
+    }
   }
 }
 

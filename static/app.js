@@ -16,6 +16,8 @@ const STATE = {
   isSimulating: false,
   isFinished: false,
   autoAdvanceTimer: null,
+  matchGeneration: 0,
+  abortController: null,
 
   // Token usage tracking
   nTokens: { prompt: 0, completion: 0, total: 0 },
@@ -239,10 +241,19 @@ function clearPendingAdvanceTimer() {
   }
 }
 
+function abortPendingRequest() {
+  if (STATE.abortController) {
+    STATE.abortController.abort();
+    STATE.abortController = null;
+  }
+}
+
 function stopSimulationMidway() {
   if (!STATE.isSimulating || STATE.isFinished) return;
 
   clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.isFinished = true;
   STATE.isSimulating = false;
   STATE.activeAwaitingScore = false;
@@ -288,6 +299,8 @@ function startSimulation() {
   }
 
   clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.topic = topic;
   STATE.nScoreTotal = 0;
   STATE.pScoreTotal = 0;
@@ -310,6 +323,7 @@ function startSimulation() {
   topicInput.disabled = true;
   startBtn.disabled = true;
   stopBtn.disabled = false;
+  if (exportBtn) exportBtn.disabled = true;
 
   appendSystemBanner(`Match started on "${topic}" (${STATE.maxRounds} msgs cap each)`);
   updateScoreboard();
@@ -318,6 +332,8 @@ function startSimulation() {
 
 function resetSimulation() {
   clearPendingAdvanceTimer();
+  abortPendingRequest();
+  STATE.matchGeneration += 1;
   STATE.topic = "";
   STATE.nScoreTotal = 0;
   STATE.pScoreTotal = 0;
@@ -411,11 +427,16 @@ async function executeNextTurn() {
   const botConfig = window.WathsSettings ? window.WathsSettings.getBotConfig(bot) : {};
   const memoryLimit = botConfig.memory_limit || 500;
   const maxChars = botConfig.max_chars || 200;
+  const capturedGen = STATE.matchGeneration;
+  abortPendingRequest();
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  STATE.abortController = controller;
 
   try {
     const res = await fetch("/api/bot-turn", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         bot: bot,
         topic: STATE.topic,
@@ -427,11 +448,12 @@ async function executeNextTurn() {
 
     const data = await res.json();
     typingRow.remove();
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
 
     if (data.error) {
-      appendSystemBanner(`⚠️ ${bot} Error: ${data.error}`, "error");
-      turnStatus.textContent = `${bot} encountered an error.`;
-      ribbonStatus.textContent = `Error occurred: ${data.error}`;
+      appendSystemBanner(`${bot} error: ${data.error}`, "error");
+      turnStatus.textContent = `${bot} encountered an error`;
+      ribbonStatus.textContent = `Error: ${data.error}`;
       nextTurnBtn.disabled = false;
       return;
     }
@@ -464,10 +486,16 @@ async function executeNextTurn() {
 
   } catch (err) {
     typingRow.remove();
-    appendSystemBanner(`⚠️ Network Error: ${err.message}`, "error");
-    turnStatus.textContent = "Network error communicating with server.";
-    ribbonStatus.textContent = "Failed to reach server.";
+    if (err && err.name === "AbortError") return;
+    if (!window.WathsArena.isActiveMatchGeneration(STATE, capturedGen)) return;
+    appendSystemBanner(`Network error: ${err.message}`, "error");
+    turnStatus.textContent = "Network error communicating with server";
+    ribbonStatus.textContent = "Failed to reach server";
     nextTurnBtn.disabled = false;
+  } finally {
+    if (STATE.abortController === controller) {
+      STATE.abortController = null;
+    }
   }
 }
 

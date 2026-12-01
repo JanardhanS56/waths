@@ -261,6 +261,10 @@
     return Boolean(canExecuteTurn(state) && state.activeAwaitingScore);
   }
 
+  function isActiveMatchGeneration(state, capturedGeneration) {
+    return Boolean(canExecuteTurn(state) && state.matchGeneration === capturedGeneration);
+  }
+
   function resetTokenTotals() {
     return { prompt: 0, completion: 0, total: 0 };
   }
@@ -297,6 +301,7 @@
     exportTranscript,
     canExecuteTurn,
     canScoreTurn,
+    isActiveMatchGeneration,
     resetTokenTotals,
     shouldEnableExport,
     checkApiKeyReadiness

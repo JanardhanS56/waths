@@ -53,6 +53,7 @@ const {
   checkApiKeyReadiness,
   canExecuteTurn,
   canScoreTurn,
+  isActiveMatchGeneration,
   resetTokenTotals,
   shouldEnableExport
 } = sandbox.window.WathsArena;
@@ -189,5 +190,10 @@ assert.equal(canScoreTurn({ isSimulating: true, isFinished: false, activeAwaitin
 assert.equal(canScoreTurn({ isSimulating: false, isFinished: true, activeAwaitingScore: true }), false);
 assert.equal(canScoreTurn({ isSimulating: true, isFinished: false, activeAwaitingScore: false }), false);
 assert.equal(canScoreTurn(null), false);
+
+assert.equal(isActiveMatchGeneration({ isSimulating: true, isFinished: false, matchGeneration: 2 }, 2), true);
+assert.equal(isActiveMatchGeneration({ isSimulating: true, isFinished: false, matchGeneration: 3 }, 2), false);
+assert.equal(isActiveMatchGeneration({ isSimulating: false, isFinished: true, matchGeneration: 2 }, 2), false);
+assert.equal(isActiveMatchGeneration(null, 1), false);
 
 console.log("arena-common.js tests passed");
