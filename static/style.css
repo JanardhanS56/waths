@@ -32,11 +32,11 @@
   --text-2: #a3a9b8;
   --text-3: #7a8296;
 
-  /* Border Radii */
-  --radius-pill: 9999px;
-  --radius-card: 22px;
-  --radius-modal: 26px;
-  --radius-sm: 8px;
+  /* Nested Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
   /* Neutral Depth */
   --shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.65);
@@ -106,7 +106,7 @@ body {
   padding: 8px 12px;
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xl);
   flex-shrink: 0;
 }
 
@@ -141,7 +141,7 @@ body {
   font-weight: 500;
   line-height: 16px;
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
 }
 
 .arena-nav-tabs {
@@ -149,7 +149,7 @@ body {
   align-items: center;
   background: var(--bg-inset);
   padding: 4px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   border: 1px solid var(--hairline);
   gap: 4px;
 }
@@ -166,7 +166,7 @@ body {
   color: var(--text-2);
   text-decoration: none;
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   transition: all 0.15s ease;
 }
 
@@ -211,7 +211,7 @@ body {
   font-size: 13px;
   font-weight: 600;
   padding: 0 16px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   border: none;
   cursor: pointer;
   transition: transform 0.12s ease, background-color 0.12s ease;
@@ -242,7 +242,7 @@ body {
   font-size: 13px;
   font-weight: 500;
   padding: 0 16px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   border: 1px solid var(--hairline-strong);
   cursor: pointer;
   transition: all 0.15s ease;
@@ -263,7 +263,7 @@ body {
   background: var(--bg-card);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   width: 32px;
   height: 32px;
   display: inline-flex;
@@ -283,7 +283,7 @@ body {
   background: var(--bg-card);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   width: 32px;
   height: 32px;
   display: inline-flex;
@@ -327,7 +327,7 @@ body {
   height: 36px;
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 0 12px 0 8px;
   transition: border-color 0.15s ease;
 }
@@ -351,7 +351,7 @@ body {
 .capsule-avatar {
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -424,7 +424,7 @@ body {
   height: 36px;
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 0 12px;
   transition: border-color 0.15s ease;
 }
@@ -501,7 +501,7 @@ body {
   background: var(--bg-panel);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 4px 12px;
   font-family: var(--font-body);
   font-size: 13px;
@@ -543,7 +543,7 @@ body {
   background: var(--bg-panel);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 4px 8px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -569,7 +569,7 @@ body {
   width: 72px;
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   color: var(--text-1);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -597,7 +597,7 @@ body {
 .master-callout-banner {
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   padding: 8px 16px;
   display: flex;
   align-items: center;
@@ -653,7 +653,7 @@ body {
   height: 20px;
   background: var(--bg-inset);
   border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-pill);
+  border-radius: 10px;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
@@ -686,7 +686,7 @@ body {
   padding: 12px;
   background: var(--bg-inset);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
 }
 
 .master-roles-drawer.open {
@@ -695,7 +695,7 @@ body {
 
 .drawer-role-col {
   background: var(--bg-panel);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 12px;
   border: 1px solid var(--hairline);
 }
@@ -734,9 +734,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 8px 16px;
   flex-shrink: 0;
 }
@@ -747,6 +748,38 @@ body {
   gap: 8px;
   font-size: 13px;
   line-height: 20px;
+  min-width: 0;
+}
+
+.status-strip-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.score-lead-bar {
+  width: 120px;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--bg-inset);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+  display: flex;
+}
+
+.score-lead-n {
+  width: 50%;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.score-lead-p {
+  width: 50%;
+  height: 100%;
+  background: var(--text-3);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .status-highlight-ready {
@@ -756,18 +789,22 @@ body {
   font-weight: 500;
   line-height: 16px;
   color: var(--accent);
+  flex-shrink: 0;
 }
 
 .status-strip-message {
   color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .status-tie-chip {
   background: var(--bg-inset);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
-  padding: 2px 12px;
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
@@ -794,13 +831,13 @@ body {
 .actor-stage-card {
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-xl);
   padding: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .actor-stage-card.n-stage-card {
@@ -813,12 +850,12 @@ body {
 
 .actor-stage-card.n-stage-card.active-turn {
   border-color: var(--accent-border);
-  box-shadow: inset 0 1px 0 rgba(229, 169, 59, 0.25);
+  border-top: 2px solid var(--accent);
 }
 
 .actor-stage-card.p-stage-card.active-turn {
   border-color: var(--hairline-strong);
-  box-shadow: inset 0 1px 0 rgba(238, 240, 245, 0.16);
+  border-top: 2px solid var(--text-1);
 }
 
 .card-orbit-header {
@@ -837,7 +874,7 @@ body {
 .cosmic-avatar-container {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   position: relative;
   display: flex;
   align-items: center;
@@ -904,7 +941,7 @@ body {
   background: var(--bg-inset);
   color: var(--text-3);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 2px 8px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -917,7 +954,7 @@ body {
 .user-card-snippet {
   background: var(--bg-inset);
   border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 8px 12px;
   display: flex;
   align-items: center;
@@ -928,7 +965,7 @@ body {
 .mini-avatar {
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--accent-subtle);
   border: 1px solid var(--accent-border);
   display: flex;
@@ -958,7 +995,93 @@ body {
   white-space: nowrap;
 }
 
-/* Radial Arc Gauges Column */
+/* Numeric Console Readouts */
+.console-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.console-stat-box {
+  background: var(--bg-inset);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.console-stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-3);
+}
+
+.console-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-1);
+}
+
+.console-stat-value.console-stat-accent {
+  color: var(--accent);
+}
+
+.console-meter-row {
+  background: var(--bg-inset);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.console-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.console-meter-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-1);
+}
+
+.console-meter-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.console-meter-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.console-meter-fill-n {
+  background: var(--accent);
+}
+
+.console-meter-fill-p {
+  background: var(--text-2);
+}
+
+/* Radial Arc Gauges (Settings modal) */
 .gauges-vertical-stack {
   display: flex;
   flex-direction: column;
@@ -975,7 +1098,7 @@ body {
   padding: 8px 12px;
   background: var(--bg-inset);
   border: 1px solid var(--hairline);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .gauge-label {
@@ -1040,7 +1163,7 @@ body {
   background: var(--bg-card);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 8px 12px;
   font-family: var(--font-body);
   font-size: 13px;
@@ -1064,7 +1187,7 @@ body {
   gap: 4px;
   background: var(--bg-inset);
   border: 1px solid var(--hairline-strong);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 8px 12px;
   margin-top: 8px;
   font-size: 12px;
@@ -1102,7 +1225,7 @@ body {
   flex-direction: column;
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-xl);
   position: relative;
   overflow: hidden;
   min-height: 0;
@@ -1135,7 +1258,7 @@ body {
   text-align: center;
   background: var(--bg-inset);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -1151,7 +1274,7 @@ body {
   color: var(--accent);
   background: var(--accent-subtle);
   border: 1px solid var(--accent-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 4px 12px;
 }
 
@@ -1183,7 +1306,8 @@ body {
 .idle-stage-hints span {
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-bottom: 2px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
   padding: 4px 8px;
 }
 
@@ -1211,7 +1335,7 @@ body {
 .msg-bubble {
   background: var(--bg-card);
   border: 1px solid var(--hairline);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 12px 16px;
   position: relative;
 }
@@ -1336,10 +1460,11 @@ body {
 .score-btn {
   width: 28px;
   height: 24px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--bg-inset);
   color: var(--text-2);
   border: 1px solid var(--hairline);
+  border-bottom: 2px solid var(--hairline-strong);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
@@ -1363,7 +1488,7 @@ body {
   background: var(--accent-subtle);
   color: var(--accent);
   border: 1px solid var(--accent-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 4px 12px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -1380,7 +1505,7 @@ body {
   background: var(--bg-inset);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 500;
@@ -1440,7 +1565,7 @@ body {
 .docket-badge-ring {
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--hairline-strong);
   display: flex;
   align-items: center;
@@ -1465,7 +1590,7 @@ body {
   padding: 8px 12px;
   background: var(--bg-panel);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xl);
   flex-shrink: 0;
 }
 
@@ -1473,7 +1598,7 @@ body {
   background: var(--bg-inset);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   padding: 4px 12px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1516,7 +1641,7 @@ body {
   background: var(--bg-card);
   color: var(--text-1);
   border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 0 16px;
   font-family: var(--font-body);
   font-size: 13px;
@@ -1553,7 +1678,7 @@ body {
 .settings-modal-card {
   background: var(--bg-panel);
   border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-modal);
+  border-radius: var(--radius-xl);
   width: 100%;
   max-width: 960px;
   box-shadow: var(--shadow-modal);
@@ -1612,7 +1737,7 @@ body {
 .settings-bot-column {
   background: var(--bg-inset);
   border: 1px solid var(--hairline);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -1688,7 +1813,7 @@ body {
   background: var(--bg-card);
   color: var(--text-1);
   border: 1px solid var(--hairline);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 8px 12px;
   font-size: 13px;
   font-family: var(--font-body);
@@ -1719,7 +1844,7 @@ body {
   align-items: center;
   background: var(--bg-card);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 4px 8px;
   gap: 8px;
 }
@@ -1733,7 +1858,7 @@ body {
   justify-content: center;
   cursor: pointer;
   padding: 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 
 .stepper-btn:hover {
@@ -1765,7 +1890,7 @@ body {
   background: var(--bg-card);
   color: var(--text-2);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 0 16px;
   font-family: var(--font-body);
   font-size: 13px;
@@ -1784,7 +1909,7 @@ body {
   background: var(--accent);
   color: var(--bg-inset);
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   padding: 0 20px;
   font-family: var(--font-body);
   font-size: 13px;

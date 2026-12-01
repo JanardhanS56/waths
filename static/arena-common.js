@@ -168,6 +168,15 @@
       nCard.classList.toggle("active-turn", state.currentTurn === "N Waths");
       pCard.classList.toggle("active-turn", state.currentTurn === "P Waths");
     }
+
+    const leadN = document.getElementById("scoreLeadN");
+    const leadP = document.getElementById("scoreLeadP");
+    if (leadN && leadP) {
+      const total = state.nScoreTotal + state.pScoreTotal;
+      const nShare = total > 0 ? Math.round((state.nScoreTotal / total) * 100) : 50;
+      leadN.style.width = `${nShare}%`;
+      leadP.style.width = `${100 - nShare}%`;
+    }
   }
 
   function evaluateMatchEnd(state) {
