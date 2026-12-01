@@ -212,7 +212,7 @@ if (exportBtn) {
     window.WathsArena.exportTranscript(chatFeed, "waths-roleplay", `Roleplay Benchmark: ${STATE.nChar} vs ${STATE.pChar}`);
   });
 }
-window.WathsArena.bindScoringShortcuts(() => STATE.activeAwaitingScore, chatFeed);
+window.WathsArena.bindScoringShortcuts(() => window.WathsArena.canScoreTurn(STATE), chatFeed);
 
 function updateScoreboard() {
   window.WathsArena.updateScoreboardUI({
@@ -312,6 +312,7 @@ function stopSimulationMidway() {
   clearPendingAdvanceTimer();
   STATE.isFinished = true;
   STATE.isSimulating = false;
+  STATE.activeAwaitingScore = false;
   STATE.currentTurn = null;
   STATE.sessionMemory = ""; // Purge in-session memory upon match end
   updateScoreboard();
@@ -667,7 +668,7 @@ function renderRoleplayMessage(bot, charName, text, maxChars = 200) {
   const scoreBtns = bubble.querySelectorAll(".score-btn");
   scoreBtns.forEach(btn => {
     btn.addEventListener("click", () => {
-      if (!STATE.activeAwaitingScore) return;
+      if (!window.WathsArena.canScoreTurn(STATE)) return;
       const score = parseInt(btn.getAttribute("data-score"), 10);
       recordScore(bot, score, bubble);
     });
@@ -675,6 +676,7 @@ function renderRoleplayMessage(bot, charName, text, maxChars = 200) {
 }
 
 function recordScore(bot, score, bubbleEl) {
+  if (!window.WathsArena.canScoreTurn(STATE)) return;
   STATE.activeAwaitingScore = false;
 
   if (bot === "N Waths") {

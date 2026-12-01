@@ -257,6 +257,10 @@
     return Boolean(state && state.isSimulating && !state.isFinished);
   }
 
+  function canScoreTurn(state) {
+    return Boolean(canExecuteTurn(state) && state.activeAwaitingScore);
+  }
+
   function resetTokenTotals() {
     return { prompt: 0, completion: 0, total: 0 };
   }
@@ -292,6 +296,7 @@
     buildTranscriptMarkdown,
     exportTranscript,
     canExecuteTurn,
+    canScoreTurn,
     resetTokenTotals,
     shouldEnableExport,
     checkApiKeyReadiness

@@ -146,7 +146,7 @@ if (exportBtn) {
     window.WathsArena.exportTranscript(chatFeed, "waths-dialogue", `Dialogue Benchmark: ${STATE.topic || "Match"}`);
   });
 }
-window.WathsArena.bindScoringShortcuts(() => STATE.activeAwaitingScore, chatFeed);
+window.WathsArena.bindScoringShortcuts(() => window.WathsArena.canScoreTurn(STATE), chatFeed);
 
 topicInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !STATE.isSimulating) {
@@ -245,6 +245,7 @@ function stopSimulationMidway() {
   clearPendingAdvanceTimer();
   STATE.isFinished = true;
   STATE.isSimulating = false;
+  STATE.activeAwaitingScore = false;
   STATE.currentTurn = null;
   STATE.sessionMemory = ""; // Purge in-session memory on conclude
   updateScoreboard();
@@ -515,7 +516,7 @@ function renderBotMessage(bot, text, maxChars = 200) {
   const scoreBtns = bubble.querySelectorAll(".score-btn");
   scoreBtns.forEach(btn => {
     btn.addEventListener("click", () => {
-      if (!STATE.activeAwaitingScore) return;
+      if (!window.WathsArena.canScoreTurn(STATE)) return;
 
       const score = parseInt(btn.getAttribute("data-score"), 10);
       recordScore(bot, score, bubble);
@@ -524,6 +525,7 @@ function renderBotMessage(bot, text, maxChars = 200) {
 }
 
 function recordScore(bot, score, bubbleEl) {
+  if (!window.WathsArena.canScoreTurn(STATE)) return;
   STATE.activeAwaitingScore = false;
 
   if (bot === "N Waths") {

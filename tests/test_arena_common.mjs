@@ -52,6 +52,7 @@ const {
   clampRoundLimit,
   checkApiKeyReadiness,
   canExecuteTurn,
+  canScoreTurn,
   resetTokenTotals,
   shouldEnableExport
 } = sandbox.window.WathsArena;
@@ -183,5 +184,10 @@ assert.equal(shouldEnableExport({ nMsgsCount: 0, pMsgsCount: 0 }), false);
 assert.equal(shouldEnableExport({ nMsgsCount: 1, pMsgsCount: 0 }), true);
 assert.equal(shouldEnableExport({ nMsgsCount: 0, pMsgsCount: 2 }), true);
 assert.equal(shouldEnableExport(null), false);
+
+assert.equal(canScoreTurn({ isSimulating: true, isFinished: false, activeAwaitingScore: true }), true);
+assert.equal(canScoreTurn({ isSimulating: false, isFinished: true, activeAwaitingScore: true }), false);
+assert.equal(canScoreTurn({ isSimulating: true, isFinished: false, activeAwaitingScore: false }), false);
+assert.equal(canScoreTurn(null), false);
 
 console.log("arena-common.js tests passed");
