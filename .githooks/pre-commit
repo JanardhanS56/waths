@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+python scripts/security_check.py --staged

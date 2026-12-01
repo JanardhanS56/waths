@@ -1,0 +1,38 @@
+name: Security & Test Suite
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  security-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run credential & API key security suite
+        run: python scripts/security_check.py
+
+      - name: Run backend & security tests
+        run: python -m pytest -v
+
+      - name: Run frontend unit tests
+        run: node tests/test_arena_common.mjs
