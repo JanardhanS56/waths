@@ -817,10 +817,7 @@ body {
 }
 
 .status-tie-chip {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  font-weight: 500;
+  background: var(--bg-inset);
   color: var(--text-2);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
@@ -947,11 +944,6 @@ body {
 }
 
 .msgs-count-pill {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-3);
   background: var(--bg-inset);
   color: var(--text-3);
   border: 1px solid var(--hairline);
@@ -1756,9 +1748,6 @@ body {
   justify-content: center;
   padding: 4px;
   border-radius: var(--radius-sm);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   transition: color var(--t-fast) var(--ease);
 }
 
