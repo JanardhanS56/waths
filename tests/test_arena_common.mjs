@@ -47,7 +47,8 @@ const {
   saveWinStat,
   getStoredStats,
   computeScoreLeadShare,
-  updateScoreboardUI
+  updateScoreboardUI,
+  buildTranscriptMarkdown
 } = sandbox.window.WathsArena;
 
 assert.equal(escapeHtml(`<script>"'&`), "&lt;script&gt;&quot;&#039;&amp;");
@@ -115,5 +116,29 @@ assert.equal(leadN.style.width, "60%");
 assert.equal(leadP.style.width, "40%");
 assert.equal(nCard.classList.contains("active-turn"), true);
 assert.equal(pCard.classList.contains("active-turn"), false);
+
+const fakeFeed = {
+  querySelectorAll: () => [
+    {
+      classList: { contains: (c) => c === "system-pill" },
+      textContent: "Match started"
+    },
+    {
+      classList: { contains: () => false },
+      querySelector: (sel) => {
+        if (sel === ".msg-author") return { textContent: "N Waths" };
+        if (sel === ".msg-text") return { textContent: "Hello world" };
+        if (sel === ".rated-pill") return { textContent: "Score: 8 / 10" };
+        return null;
+      }
+    }
+  ]
+};
+
+assert.equal(
+  buildTranscriptMarkdown(fakeFeed, "Dialogue Benchmark: AI"),
+  "# Dialogue Benchmark: AI\n\n> Match started\n\n**N Waths**: Hello world\n_Score: 8 / 10_\n"
+);
+assert.equal(buildTranscriptMarkdown({ querySelectorAll: () => [] }, "Empty"), "# Empty\n");
 
 console.log("arena-common.js tests passed");

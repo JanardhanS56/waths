@@ -220,8 +220,8 @@
     });
   }
 
-  function exportTranscript(chatFeed, filenamePrefix, metaTitle) {
-    if (!chatFeed) return;
+  function buildTranscriptMarkdown(chatFeed, metaTitle) {
+    if (!chatFeed) return "";
     const lines = [`# ${metaTitle}`, ""];
     chatFeed.querySelectorAll(".msg-row, .system-pill").forEach(el => {
       if (el.classList.contains("system-pill")) {
@@ -235,7 +235,13 @@
       if (rated) lines.push(`_${rated}_`);
       lines.push("");
     });
-    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    return lines.join("\n");
+  }
+
+  function exportTranscript(chatFeed, filenamePrefix, metaTitle) {
+    if (!chatFeed) return;
+    const markdown = buildTranscriptMarkdown(chatFeed, metaTitle);
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -268,6 +274,7 @@
     updateScoreboardUI,
     evaluateMatchEnd,
     bindScoringShortcuts,
+    buildTranscriptMarkdown,
     exportTranscript,
     checkApiKeyReadiness
   };
