@@ -513,7 +513,7 @@ function renderBotMessage(bot, text, maxChars = 200) {
   bubble.innerHTML = `
     <div class="msg-header">
       <span class="msg-author">
-        ${isN ? '🟢' : '🔵'} ${bot}
+        ${bot}
       </span>
       <span class="char-badge ${isWarning ? 'warning' : ''}">
         ${charCount}/${maxChars} chars
@@ -522,7 +522,7 @@ function renderBotMessage(bot, text, maxChars = 200) {
     <div class="msg-text">${escapeHtml(text)}</div>
     <div class="rating-area">
       <div class="rating-prompt">
-        <span>Score this statement (1 - 10):</span>
+        <span>Score (1–10)</span>
       </div>
       <div class="score-buttons">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button class="score-btn" data-score="${n}">${n}</button>`).join('')}

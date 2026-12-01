@@ -683,7 +683,7 @@ function renderRoleplayMessage(bot, charName, text, maxChars = 200) {
   bubble.innerHTML = `
     <div class="msg-header">
       <span class="msg-author">
-        ${isN ? '🟢' : '🔵'} ${charName} <span class="actor-tag">(${bot})</span>
+        ${charName} <span class="actor-tag">(${bot})</span>
       </span>
       <span class="char-badge ${isWarning ? 'warning' : ''}">
         ${charCount}/${maxChars} chars
@@ -692,7 +692,7 @@ function renderRoleplayMessage(bot, charName, text, maxChars = 200) {
     <div class="msg-text">${escapeHtml(text)}</div>
     <div class="rating-area">
       <div class="rating-prompt">
-        <span>Rate role authenticity & depth (1 - 10):</span>
+        <span>Fidelity score (1–10)</span>
       </div>
       <div class="score-buttons">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button class="score-btn" data-score="${n}">${n}</button>`).join('')}

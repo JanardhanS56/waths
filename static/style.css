@@ -52,7 +52,6 @@
   --t-med: 200ms;
 }
 
-/* --- Base & Reset --- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -125,7 +124,6 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  cursor: pointer;
   text-decoration: none;
   color: var(--text-1);
 }
@@ -199,7 +197,6 @@ body {
   gap: 8px;
 }
 
-/* Action Buttons */
 .btn-nav-start {
   display: inline-flex;
   align-items: center;
@@ -288,10 +285,15 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  background: var(--bg-card);
+  color: var(--text-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 
+.btn-nav-reset:hover,
 .btn-settings-trigger:hover {
   color: var(--text-1);
   border-color: var(--hairline-strong);
@@ -299,7 +301,7 @@ body {
 }
 
 /* ==========================================================================
-   2. INPUT SETUP ROW (Character Capsules + Scenario)
+   2. SETUP BAR
    ========================================================================== */
 .setup-bar {
   display: flex;
@@ -416,6 +418,7 @@ body {
   padding: 4px 8px;
 }
 
+.char-capsule,
 .scenario-capsule {
   display: flex;
   align-items: center;
@@ -428,6 +431,11 @@ body {
   transition: border-color var(--t-fast) var(--ease);
 }
 
+.char-capsule {
+  padding-left: 8px;
+}
+
+.char-capsule:focus-within,
 .scenario-capsule:focus-within {
   border-color: var(--hairline-strong);
 }
@@ -438,6 +446,19 @@ body {
   align-items: center;
 }
 
+.n-avatar-ring {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+.p-avatar-ring {
+  background: var(--bg-card);
+  color: var(--text-2);
+  border: 1px solid var(--hairline-strong);
+}
+
+.capsule-input,
 .scenario-capsule-input {
   flex: 1;
   background: transparent;
@@ -447,12 +468,15 @@ body {
   font-size: 14px;
   line-height: 20px;
   outline: none;
+  min-width: 0;
 }
 
+.capsule-input::placeholder,
 .scenario-capsule-input::placeholder {
   color: var(--text-3);
 }
 
+.capsule-icon-btn,
 .scenario-clear-btn {
   background: transparent;
   border: none;
@@ -467,7 +491,6 @@ body {
   color: var(--text-1);
 }
 
-/* Setup Sub-row: Presets + Rounds */
 .setup-sub-row {
   display: flex;
   align-items: center;
@@ -603,7 +626,6 @@ body {
   justify-content: space-between;
   gap: 16px;
   flex-shrink: 0;
-  position: relative;
 }
 
 .master-callout-left {
@@ -641,7 +663,6 @@ body {
 .master-toggle-switch {
   display: flex;
   align-items: center;
-  gap: 8px;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -677,7 +698,6 @@ body {
   background: var(--bg-inset);
 }
 
-/* Collapsible Roles Drawer */
 .master-roles-drawer {
   display: none;
   grid-template-columns: 1fr 1fr;
@@ -727,7 +747,7 @@ body {
 }
 
 /* ==========================================================================
-   4. READY & MATCH STATUS STRIP
+   4. MATCH STATUS STRIP
    ========================================================================== */
 .status-strip-capsule {
   display: flex;
@@ -797,7 +817,10 @@ body {
 }
 
 .status-tie-chip {
-  background: var(--bg-inset);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-2);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
@@ -810,7 +833,7 @@ body {
 }
 
 /* ==========================================================================
-   5. ARENA WORKBENCH MAIN VIEWPORT (Cards + Chat)
+   5. ARENA WORKBENCH MAIN VIEWPORT
    ========================================================================== */
 .arena-stage-layout {
   display: grid;
@@ -902,6 +925,7 @@ body {
 .actor-meta-block {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .actor-name-title {
@@ -923,6 +947,11 @@ body {
 }
 
 .msgs-count-pill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
   background: var(--bg-inset);
   color: var(--text-3);
   border: 1px solid var(--hairline);
@@ -935,7 +964,6 @@ body {
   line-height: 16px;
 }
 
-/* User Card Snippet inside N card */
 .user-card-snippet {
   background: var(--bg-inset);
   border: 1px solid var(--hairline);
@@ -1142,7 +1170,6 @@ body {
   font-size: 12px;
 }
 
-/* Bottom Role Context Pill on Actor Card */
 .actor-role-context-btn {
   background: var(--bg-card);
   color: var(--text-2);
@@ -1203,7 +1230,7 @@ body {
   max-width: 140px;
 }
 
-/* Center Stage Viewport (Chat feed + bottom arched docket) */
+/* Center Stage Viewport */
 .center-chat-viewport {
   display: flex;
   flex-direction: column;
@@ -1442,7 +1469,7 @@ body {
   40% { opacity: 0.9; }
 }
 
-/* Rating Controls inside Message */
+/* Rating Keycaps inside Message */
 .rating-action-bar,
 .rating-area {
   margin-top: 8px;
@@ -1692,8 +1719,8 @@ body {
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-xl);
   width: 100%;
-  max-width: 960px;
-  box-shadow: var(--shadow-modal);
+  max-width: 920px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1728,7 +1755,11 @@ body {
   align-items: center;
   justify-content: center;
   padding: 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--t-fast) var(--ease);
 }
 
 .modal-close-btn:hover {
@@ -1786,17 +1817,10 @@ body {
   color: var(--text-3);
 }
 
-/* Sliders with Circular Progress Gauges */
 .slider-group-container {
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.slider-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .slider-label {
@@ -1888,7 +1912,6 @@ body {
   text-align: center;
 }
 
-/* Modal Footer */
 .settings-modal-footer {
   padding: 16px 24px;
   border-top: 1px solid var(--hairline);
@@ -1939,13 +1962,11 @@ body {
   transform: scale(0.98);
 }
 
-/* Animations */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
   .setup-main-row {
     grid-template-columns: 1fr auto 1fr;
