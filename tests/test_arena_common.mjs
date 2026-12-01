@@ -48,7 +48,9 @@ const {
   getStoredStats,
   computeScoreLeadShare,
   updateScoreboardUI,
-  buildTranscriptMarkdown
+  buildTranscriptMarkdown,
+  clampRoundLimit,
+  checkApiKeyReadiness
 } = sandbox.window.WathsArena;
 
 assert.equal(escapeHtml(`<script>"'&`), "&lt;script&gt;&quot;&#039;&amp;");
@@ -140,5 +142,27 @@ assert.equal(
   "# Dialogue Benchmark: AI\n\n> Match started\n\n**N Waths**: Hello world\n_Score: 8 / 10_\n"
 );
 assert.equal(buildTranscriptMarkdown({ querySelectorAll: () => [] }, "Empty"), "# Empty\n");
+
+assert.equal(clampRoundLimit("abc"), null);
+assert.equal(clampRoundLimit(0), 1);
+assert.equal(clampRoundLimit(-3), 1);
+assert.equal(clampRoundLimit(25), 20);
+assert.equal(clampRoundLimit("12"), 12);
+
+const readinessStatus = makeEl();
+readinessStatus.textContent = "Ready";
+checkApiKeyReadiness(
+  { "N Waths": { has_key: true }, "P Waths": { has_key: false } },
+  readinessStatus
+);
+assert.equal(readinessStatus.textContent, "Missing API key in .env for: P Waths");
+
+const okStatus = makeEl();
+okStatus.textContent = "Ready";
+checkApiKeyReadiness(
+  { "N Waths": { has_key: true }, "P Waths": { has_key: true } },
+  okStatus
+);
+assert.equal(okStatus.textContent, "Ready");
 
 console.log("arena-common.js tests passed");

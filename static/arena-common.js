@@ -87,6 +87,14 @@
     });
   }
 
+  function clampRoundLimit(rawVal) {
+    const val = parseInt(rawVal, 10);
+    if (isNaN(val)) return null;
+    if (val > 20) return 20;
+    if (val < 1) return 1;
+    return val;
+  }
+
   function bindLimitControls({ limitPills, customLimitInput, state, onChange }) {
     limitPills.forEach(pill => {
       pill.addEventListener("click", () => {
@@ -102,16 +110,9 @@
     if (customLimitInput) {
       customLimitInput.addEventListener("input", () => {
         if (state.isSimulating) return;
-        let val = parseInt(customLimitInput.value, 10);
-        if (isNaN(val)) return;
-        if (val > 20) {
-          val = 20;
-          customLimitInput.value = "20";
-        }
-        if (val < 1) {
-          val = 1;
-          customLimitInput.value = "1";
-        }
+        const val = clampRoundLimit(customLimitInput.value);
+        if (val === null) return;
+        customLimitInput.value = String(val);
         limitPills.forEach(p => p.classList.remove("active"));
         state.maxRounds = val;
         if (onChange) onChange();
@@ -268,6 +269,7 @@
     saveWinStat,
     updateTelemetry,
     bindTelemetryDropdowns,
+    clampRoundLimit,
     bindLimitControls,
     computeScoreLeadShare,
     appendSystemBanner,
