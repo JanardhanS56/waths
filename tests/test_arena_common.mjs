@@ -2,11 +2,33 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
+const elements = new Map();
+const makeEl = () => ({
+  textContent: "",
+  style: {},
+  classList: {
+    _set: new Set(),
+    toggle(name, force) {
+      if (force === undefined) {
+        if (this._set.has(name)) this._set.delete(name);
+        else this._set.add(name);
+      } else if (force) {
+        this._set.add(name);
+      } else {
+        this._set.delete(name);
+      }
+    },
+    contains(name) {
+      return this._set.has(name);
+    }
+  }
+});
+
 const store = new Map();
 const sandbox = {
   window: {},
   document: {
-    getElementById: () => null,
+    getElementById: (id) => (elements.has(id) ? elements.get(id) : null),
     addEventListener: () => {}
   },
   localStorage: {
@@ -19,7 +41,14 @@ sandbox.window = sandbox;
 const code = fs.readFileSync("static/arena-common.js", "utf8");
 vm.runInNewContext(code, sandbox);
 
-const { escapeHtml, evaluateMatchEnd, saveWinStat, getStoredStats } = sandbox.window.WathsArena;
+const {
+  escapeHtml,
+  evaluateMatchEnd,
+  saveWinStat,
+  getStoredStats,
+  computeScoreLeadShare,
+  updateScoreboardUI
+} = sandbox.window.WathsArena;
 
 assert.equal(escapeHtml(`<script>"'&`), "&lt;script&gt;&quot;&#039;&amp;");
 
@@ -43,5 +72,48 @@ assert.deepEqual(
 saveWinStat("test_stats", "N Waths");
 saveWinStat("test_stats", "Tie");
 assert.deepEqual(norm(getStoredStats("test_stats")), { nWins: 1, pWins: 0, ties: 1, totalMatches: 2 });
+
+assert.deepEqual(norm(computeScoreLeadShare(0, 0)), { nShare: 50, pShare: 50 });
+assert.deepEqual(norm(computeScoreLeadShare(30, 10)), { nShare: 75, pShare: 25 });
+assert.deepEqual(norm(computeScoreLeadShare(-5, 10)), { nShare: 0, pShare: 100 });
+
+const nScoreEl = makeEl();
+const pScoreEl = makeEl();
+const nAvgEl = makeEl();
+const pAvgEl = makeEl();
+const nMsgsEl = makeEl();
+const pMsgsEl = makeEl();
+const leaderChip = makeEl();
+const nCard = makeEl();
+const pCard = makeEl();
+const leadN = makeEl();
+const leadP = makeEl();
+elements.set("scoreLeadN", leadN);
+elements.set("scoreLeadP", leadP);
+
+updateScoreboardUI({
+  state: {
+    maxRounds: 10,
+    nScoreTotal: 24,
+    pScoreTotal: 16,
+    nMsgsCount: 3,
+    pMsgsCount: 2,
+    currentTurn: "N Waths"
+  },
+  nScoreEl, pScoreEl, nAvgEl, pAvgEl, nMsgsEl, pMsgsEl, leaderChip, nCard, pCard,
+  nLabel: "N Waths",
+  pLabel: "P Waths"
+});
+
+assert.equal(nScoreEl.textContent, 24);
+assert.equal(pScoreEl.textContent, 16);
+assert.equal(nAvgEl.textContent, "8.0");
+assert.equal(pAvgEl.textContent, "8.0");
+assert.equal(leaderChip.textContent, "N Waths leads (+8)");
+assert.equal(leaderChip.style.color, "var(--accent)");
+assert.equal(leadN.style.width, "60%");
+assert.equal(leadP.style.width, "40%");
+assert.equal(nCard.classList.contains("active-turn"), true);
+assert.equal(pCard.classList.contains("active-turn"), false);
 
 console.log("arena-common.js tests passed");

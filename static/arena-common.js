@@ -19,7 +19,7 @@
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) return JSON.parse(raw);
-    } catch (e) {}
+    } catch (e) { }
     return { nWins: 0, pWins: 0, ties: 0, totalMatches: 0 };
   }
 
@@ -32,7 +32,7 @@
 
     try {
       localStorage.setItem(storageKey, JSON.stringify(stats));
-    } catch (e) {}
+    } catch (e) { }
     return stats;
   }
 
@@ -119,6 +119,15 @@
     }
   }
 
+  function computeScoreLeadShare(nScore, pScore) {
+    const safeN = Math.max(0, Number(nScore) || 0);
+    const safeP = Math.max(0, Number(pScore) || 0);
+    const total = safeN + safeP;
+    if (total <= 0) return { nShare: 50, pShare: 50 };
+    const nShare = Math.round((safeN / total) * 100);
+    return { nShare, pShare: 100 - nShare };
+  }
+
   function appendSystemBanner(chatFeed, chatViewport, text, type = "normal") {
     const pill = document.createElement("div");
     pill.className = `system-pill ${type}`;
@@ -172,10 +181,9 @@
     const leadN = document.getElementById("scoreLeadN");
     const leadP = document.getElementById("scoreLeadP");
     if (leadN && leadP) {
-      const total = state.nScoreTotal + state.pScoreTotal;
-      const nShare = total > 0 ? Math.round((state.nScoreTotal / total) * 100) : 50;
+      const { nShare, pShare } = computeScoreLeadShare(state.nScoreTotal, state.pScoreTotal);
       leadN.style.width = `${nShare}%`;
-      leadP.style.width = `${100 - nShare}%`;
+      leadP.style.width = `${pShare}%`;
     }
   }
 
@@ -255,6 +263,7 @@
     updateTelemetry,
     bindTelemetryDropdowns,
     bindLimitControls,
+    computeScoreLeadShare,
     appendSystemBanner,
     updateScoreboardUI,
     evaluateMatchEnd,
