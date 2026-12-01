@@ -17,18 +17,17 @@
     <header class="top-nav">
       <div class="nav-left">
         <a href="/" class="brand-group">
+          <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.25" opacity="0.35"/>
+            <rect x="5" y="6" width="3.5" height="8" rx="1" fill="#e5a93b"/>
+            <rect x="11.5" y="6" width="3.5" height="8" rx="1" fill="currentColor" opacity="0.65"/>
+          </svg>
           <span class="brand-waths">Waths</span>
           <span class="badge-eval">Eval</span>
         </a>
         <nav class="arena-nav-tabs">
-          <a href="/" class="nav-tab">
-            Dialogue benchmark
-            <span class="tab-dots"><span class="tab-dot"></span><span class="tab-dot"></span></span>
-          </a>
-          <a href="/roleplay" class="nav-tab active">
-            Roleplay benchmark
-            <span class="tab-dots"><span class="tab-dot"></span><span class="tab-dot"></span></span>
-          </a>
+          <a href="/" class="nav-tab">Dialogue benchmark</a>
+          <a href="/roleplay" class="nav-tab active">Roleplay benchmark</a>
         </nav>
       </div>
 
@@ -57,7 +56,6 @@
         <div class="char-capsule n-capsule">
           <div class="capsule-avatar n-avatar-ring">
             <span id="nCapsuleInitial">K</span>
-            <span class="cosmic-ring"></span>
           </div>
           <input type="text" id="nCharInput" class="capsule-input" placeholder="N actor" maxlength="45"
             value="Kira (Light Yagami)" title="N Waths character persona" />
@@ -72,7 +70,6 @@
         <div class="char-capsule p-capsule">
           <div class="capsule-avatar p-avatar-ring">
             <span id="pCapsuleInitial">L</span>
-            <span class="cosmic-ring"></span>
           </div>
           <input type="text" id="pCharInput" class="capsule-input" placeholder="P actor" maxlength="45"
             value="L (L Lawliet)" title="P Waths character persona" />
@@ -175,7 +172,6 @@
             <div class="orbit-actor-identity">
               <div class="cosmic-avatar-container n-cosmic-avatar">
                 <span>N</span>
-                <span class="cosmic-ring"></span>
               </div>
               <div class="actor-meta-block">
                 <span class="actor-name-title" id="nCardName">N Waths</span>
@@ -230,12 +226,15 @@
       <section class="center-chat-viewport" id="chatViewport">
         <div class="chat-feed-stream" id="chatFeed">
           <div class="idle-stage-card">
-            <span class="idle-stage-badge">Roleplay arena</span>
+            <div class="idle-stage-top">
+              <span class="idle-stage-badge">Roleplay arena</span>
+              <span class="idle-stage-meta">Groq briefing</span>
+            </div>
             <h3>In-character persona duel</h3>
             <p>Choose a preset or customize both actors and scenario, then click Start to summon the Groq Arena Master.</p>
             <div class="idle-stage-hints">
-              <span>Keys 1–0: fidelity score</span>
-              <span>Esc: close settings</span>
+              <span><kbd>1</kbd>–<kbd>0</kbd> fidelity score</span>
+              <span><kbd>Esc</kbd> close settings</span>
             </div>
           </div>
         </div>
@@ -279,7 +278,6 @@
             <div class="orbit-actor-identity">
               <div class="cosmic-avatar-container p-cosmic-avatar">
                 <span>P</span>
-                <span class="cosmic-ring"></span>
               </div>
               <div class="actor-meta-block">
                 <span class="actor-name-title" id="pCardName">P Waths</span>
@@ -372,7 +370,6 @@
             <div class="col-brand-header">
               <div class="cosmic-avatar-container n-cosmic-avatar avatar-sm">
                 <span>N</span>
-                <span class="cosmic-ring"></span>
               </div>
               <div>
                 <h4>N Waths <span class="provider-tag">(NVIDIA NIM)</span></h4>
@@ -464,7 +461,6 @@
             <div class="col-brand-header">
               <div class="cosmic-avatar-container p-cosmic-avatar avatar-sm">
                 <span>P</span>
-                <span class="cosmic-ring"></span>
               </div>
               <div>
                 <h4>P Waths <span class="provider-tag">(OpenRouter)</span></h4>

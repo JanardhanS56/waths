@@ -323,12 +323,15 @@ function resetSimulation() {
 
   chatFeed.innerHTML = `
     <div class="idle-stage-card">
-      <span class="idle-stage-badge">Dialogue arena</span>
+      <div class="idle-stage-top">
+        <span class="idle-stage-badge">Dialogue arena</span>
+        <span class="idle-stage-meta">Sync turn loop</span>
+      </div>
       <h3>Synchronous head-to-head debate</h3>
       <p>Enter a topic or pick a preset above, then click Start. Click either actor card to inspect live model and token telemetry.</p>
       <div class="idle-stage-hints">
-        <span>Keys 1–0: score</span>
-        <span>Esc: close settings</span>
+        <span><kbd>1</kbd>–<kbd>0</kbd> score turn</span>
+        <span><kbd>Esc</kbd> close settings</span>
       </div>
     </div>
   `;

@@ -468,12 +468,15 @@ function resetSimulation() {
   if (chatFeed) {
     chatFeed.innerHTML = `
       <div class="idle-stage-card">
-        <span class="idle-stage-badge">Roleplay arena</span>
+        <div class="idle-stage-top">
+          <span class="idle-stage-badge">Roleplay arena</span>
+          <span class="idle-stage-meta">Groq briefing</span>
+        </div>
         <h3>In-character persona duel</h3>
         <p>Choose a preset or customize both actors and scenario, then click Start to summon the Groq Arena Master.</p>
         <div class="idle-stage-hints">
-          <span>Keys 1–0: fidelity score</span>
-          <span>Esc: close settings</span>
+          <span><kbd>1</kbd>–<kbd>0</kbd> fidelity score</span>
+          <span><kbd>Esc</kbd> close settings</span>
         </div>
       </div>
     `;
