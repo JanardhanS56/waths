@@ -50,7 +50,9 @@ const {
   updateScoreboardUI,
   buildTranscriptMarkdown,
   clampRoundLimit,
-  checkApiKeyReadiness
+  checkApiKeyReadiness,
+  canExecuteTurn,
+  resetTokenTotals
 } = sandbox.window.WathsArena;
 
 assert.equal(escapeHtml(`<script>"'&`), "&lt;script&gt;&quot;&#039;&amp;");
@@ -164,5 +166,16 @@ checkApiKeyReadiness(
   okStatus
 );
 assert.equal(okStatus.textContent, "Ready");
+
+assert.equal(canExecuteTurn({ isSimulating: false, isFinished: false }), false);
+assert.equal(canExecuteTurn({ isSimulating: true, isFinished: true }), false);
+assert.equal(canExecuteTurn({ isSimulating: true, isFinished: false }), true);
+assert.equal(canExecuteTurn(null), false);
+
+const tokA = resetTokenTotals();
+const tokB = resetTokenTotals();
+assert.deepEqual(norm(tokA), { prompt: 0, completion: 0, total: 0 });
+tokA.total = 42;
+assert.equal(tokB.total, 0);
 
 console.log("arena-common.js tests passed");

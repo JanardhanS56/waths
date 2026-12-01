@@ -253,6 +253,14 @@
     URL.revokeObjectURL(url);
   }
 
+  function canExecuteTurn(state) {
+    return Boolean(state && state.isSimulating && !state.isFinished);
+  }
+
+  function resetTokenTotals() {
+    return { prompt: 0, completion: 0, total: 0 };
+  }
+
   function checkApiKeyReadiness(botInfo, turnStatusEl) {
     const missing = Object.entries(botInfo || {})
       .filter(([, info]) => info && info.has_key === false)
@@ -278,6 +286,8 @@
     bindScoringShortcuts,
     buildTranscriptMarkdown,
     exportTranscript,
+    canExecuteTurn,
+    resetTokenTotals,
     checkApiKeyReadiness
   };
 })();

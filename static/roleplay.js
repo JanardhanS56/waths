@@ -18,6 +18,7 @@ const STATE = {
   activeAwaitingScore: false,
   isSimulating: false,
   isFinished: false,
+  autoAdvanceTimer: null,
 
   // Token tracking
   nTokens: { prompt: 0, completion: 0, total: 0 },
@@ -298,9 +299,17 @@ function endSimulationNormal() {
   appendSystemBanner(winnerText, "winner");
 }
 
+function clearPendingAdvanceTimer() {
+  if (STATE.autoAdvanceTimer) {
+    clearTimeout(STATE.autoAdvanceTimer);
+    STATE.autoAdvanceTimer = null;
+  }
+}
+
 function stopSimulationMidway() {
   if (!STATE.isSimulating || STATE.isFinished) return;
 
+  clearPendingAdvanceTimer();
   STATE.isFinished = true;
   STATE.isSimulating = false;
   STATE.currentTurn = null;
@@ -349,6 +358,7 @@ async function summonMasterAndStart() {
     return;
   }
 
+  clearPendingAdvanceTimer();
   STATE.nChar = nChar;
   STATE.pChar = pChar;
   STATE.scenario = scenario;
@@ -358,10 +368,14 @@ async function summonMasterAndStart() {
   STATE.pMsgsCount = 0;
   STATE.lastMessage = "";
   STATE.sessionMemory = "";
+  STATE.nTokens = window.WathsArena.resetTokenTotals();
+  STATE.pTokens = window.WathsArena.resetTokenTotals();
+  STATE.masterTokens = window.WathsArena.resetTokenTotals();
   STATE.isSimulating = true;
   STATE.isFinished = false;
   STATE.activeAwaitingScore = false;
   STATE.currentTurn = "N Waths";
+  updateDropdownTelemetry();
 
   // Update card subtexts with character personas
   syncCharacterBadges();
@@ -445,16 +459,21 @@ async function summonMasterAndStart() {
 }
 
 function resetSimulation() {
+  clearPendingAdvanceTimer();
   STATE.nScoreTotal = 0;
   STATE.pScoreTotal = 0;
   STATE.nMsgsCount = 0;
   STATE.pMsgsCount = 0;
   STATE.lastMessage = "";
   STATE.sessionMemory = ""; // Purge memory on reset
+  STATE.nTokens = window.WathsArena.resetTokenTotals();
+  STATE.pTokens = window.WathsArena.resetTokenTotals();
+  STATE.masterTokens = window.WathsArena.resetTokenTotals();
   STATE.currentTurn = null;
   STATE.isSimulating = false;
   STATE.isFinished = false;
   STATE.activeAwaitingScore = false;
+  updateDropdownTelemetry();
 
   if (nCharInput) nCharInput.disabled = false;
   if (pCharInput) pCharInput.disabled = false;
@@ -493,7 +512,7 @@ function resetSimulation() {
 }
 
 async function executeNextTurn() {
-  if (STATE.isFinished) return;
+  if (!window.WathsArena.canExecuteTurn(STATE)) return;
   if (checkConcedeCondition()) return;
 
   const bot = STATE.currentTurn;
@@ -686,7 +705,9 @@ function recordScore(bot, score, bubbleEl) {
   setText(ribbonStatus, "Ready for next turn");
 
   if (autoAdvanceToggle && autoAdvanceToggle.checked) {
-    setTimeout(() => {
+    clearPendingAdvanceTimer();
+    STATE.autoAdvanceTimer = setTimeout(() => {
+      STATE.autoAdvanceTimer = null;
       executeNextTurn();
     }, 700);
   } else if (nextTurnBtn) {
